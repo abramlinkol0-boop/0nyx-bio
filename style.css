@@ -640,3 +640,36 @@ footer {
   79%, 100% { transform: translateX(220%); opacity: 0; }
 }
 
+
+/* Ползунок громкости */
+.volume { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 11px; color: #ccc; }
+.volume output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+#volume {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+#volume::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff var(--level,50%), #ffffff3d var(--level,50%));
+}
+#volume::-moz-range-track { height: 3px; border-radius: 3px; background: #ffffff3d; }
+#volume::-moz-range-progress { height: 3px; border-radius: 3px; background: #fff; }
+#volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+  transition: scale .2s;
+}
+#volume::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
+#volume:active::-webkit-slider-thumb { scale: 1.3; }

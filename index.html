@@ -88,6 +88,11 @@
           <div class="wave"><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled aria-label="Перемотка трека"><span class="preview" aria-hidden="true"></span></div>
           <span id="duration">0:00</span>
         </div>
+        <div class="volume">
+          <span>Громкость</span>
+          <input id="volume" type="range" min="0" max="100" step="1" value="50" aria-label="Громкость">
+          <output id="volume-value" for="volume">50%</output>
+        </div>
         <audio id="audio" src="assets/track.mp3" preload="metadata" loop></audio>
         <small id="audio-error" role="status" hidden>Не удалось воспроизвести трек</small>
       </section>

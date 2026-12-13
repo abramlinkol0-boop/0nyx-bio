@@ -246,7 +246,8 @@ function setupPlayer() {
       ], { duration: 380, easing: 'cubic-bezier(.24,.65,.32,1)' });
     }
     for (const event of ['play', 'pause']) audio.addEventListener(event, () => feedback(play));
-    audio.addEventListener('volumechange', () => feedback(mute));
+    // Значок подпрыгивает только при смене режима, а не на каждом шаге ползунка.
+    mute.addEventListener('soundtoggle', () => feedback(mute));
   }
 
   seek.addEventListener('pointermove', event => {
@@ -311,11 +312,59 @@ function setupPlayer() {
   }, { once: true });
   audio.onplay = audio.onpause = audio.onended = updatePlay;
   updatePlay();
-  mute.onclick = () => { audio.muted = !audio.muted; };
-  audio.onvolumechange = () => {
-    mute.setAttribute('aria-label', audio.muted ? 'Включить звук' : 'Выключить звук');
-    $('#waves').setAttribute('d', audio.muted ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12');
+
+  // Громкость: при каждом входе 50%.
+  const slider = $('#volume');
+  let level = 0.5, lastLevel = level, silent = false, context, gain;
+  audio.volume = level;
+  // iPhone и iPad игнорируют audio.volume, там громкость задаётся через Web Audio.
+  const needsGain = audio.volume !== level;
+  function applyVolume() {
+    const off = audio.muted || level === 0;
+    audio.volume = level;
+    if (gain) gain.gain.value = audio.muted ? 0 : level;
+    slider.value = Math.round(level * 100);
+    slider.style.setProperty('--level', slider.value + '%');
+    $('#volume-value').textContent = slider.value + '%';
+    mute.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
+    $('#waves').setAttribute('d', off ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12');
+    if (off !== silent) {
+      silent = off;
+      mute.dispatchEvent(new Event('soundtoggle'));
+    }
+  }
+  function connectGain() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    // При открытии файла с диска (file://) Web Audio заглушил бы трек.
+    if (!needsGain || !Context || !location.protocol.startsWith('http')) return;
+    if (!context) {
+      context = new Context();
+      gain = context.createGain();
+      context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+      applyVolume();
+    }
+    if (context.state !== 'running') context.resume();
+  }
+  audio.addEventListener('play', connectGain);
+  welcome.addEventListener('click', connectGain);
+  play.addEventListener('click', connectGain);
+  slider.oninput = () => {
+    level = slider.valueAsNumber / 100;
+    if (level) lastLevel = level;
+    audio.muted = false;
+    applyVolume();
   };
+  mute.onclick = () => {
+    if (audio.muted || level === 0) {
+      audio.muted = false;
+      level = level || lastLevel;
+    } else {
+      audio.muted = true;
+    }
+    applyVolume();
+  };
+  audio.onvolumechange = () => { if (!needsGain) level = audio.volume; applyVolume(); };
+  applyVolume();
 }
 setupPlayer();
 
