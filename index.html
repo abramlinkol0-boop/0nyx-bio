@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru" data-design="frost">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
+  <title>@</title>
+  <!-- Публичные настройки профиля -->
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="winter.css">
+</head>
+<body>
+  <div class="studio" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <button class="welcome" type="button">
+    <span class="invitation">
+      <span class="portrait" aria-hidden="true">
+        <svg class="frost-halo" viewBox="-200 -92 400 184" aria-hidden="true">
+          <defs>
+            <path id="ice-gem" d="M0-15Q1-1 10 0Q1 1 0 15Q-1 1-10 0Q-1-1 0-15Z"/>
+            <g id="ice-wing">
+              <path d="M67 0H189M78-4Q97 0 114 0Q97 0 78 4" fill="none" stroke="currentColor" opacity=".55" stroke-width=".65"/>
+              <use href="#ice-gem" transform="translate(124 0) scale(.75)"/>
+              <use href="#ice-gem" transform="translate(143 0) scale(.26)"/>
+              <circle cx="165" r="1.45"/>
+            </g>
+          </defs>
+          <use href="#ice-wing"/><use href="#ice-wing" transform="scale(-1 1)"/>
+          <g fill="none" stroke="currentColor">
+            <circle r="66" stroke-opacity=".58" stroke-width=".6"/>
+            <circle r="71" stroke-opacity=".42" stroke-dasharray=".85 4.22"/>
+            <path d="M-37 -65A75 75 0 0 1 37 -65M-37 65A75 75 0 0 0 37 65" stroke-opacity=".5" stroke-width=".6"/>
+          </g>
+          <g class="glints"><use href="#ice-gem" transform="translate(47 -47) scale(.81)"/><use href="#ice-gem" transform="translate(-47 47) scale(.48)"/></g>
+        </svg>
+        <span class="sleeve">
+          <img class="avatar" src="assets/avatar.webp" alt="">
+        </span>
+      </span>
+      <span class="intro-copy">
+      <span class="hello" aria-label="Привет!"><span style="--i:0">П</span><span style="--i:1">р</span><span style="--i:2">и</span><span style="--i:3">в</span><span style="--i:4">е</span><span style="--i:5">т</span><span style="--i:6">!</span></span>
+      <span class="handle"></span>
+      <span class="enter"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Дальше<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+      </span>
+    </span>
+  </button>
+  <main class="page" hidden>
+    <section class="profile-card">
+      <div class="portrait-slot" aria-hidden="true"></div>
+      <div class="details">
+      <h1 class="username" tabindex="-1"></h1>
+      <p class="bio"></p>
+
+      <nav class="socials" aria-label="Социальные сети">
+        <a id="telegram" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/>
+          </svg>
+          <span>Telegram</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+        <a id="discord" aria-label="Discord">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="discord-mark" fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/>
+          </svg>
+          <span>Discord</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </nav>
+
+      <section class="music-player" aria-label="Музыкальный плеер">
+        <div class="track-info">
+          <img class="cover" src="assets/cover.png" alt="Обложка трека">
+          <div class="track-copy">
+            <strong id="track-title"></strong>
+            <span class="transport"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="state"></span></span>
+          </div>
+          <button id="play-button" class="play-button" aria-label="Воспроизвести">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4 20 12 7 20Z"/></svg>
+          </button>
+          <button id="mute" aria-label="Выключить звук">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+          </button>
+        </div>
+        <div class="timeline">
+          <span id="elapsed">0:00</span>
+          <div class="wave"><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled aria-label="Перемотка трека"><span class="preview" aria-hidden="true"></span></div>
+          <span id="duration">0:00</span>
+        </div>
+        <audio id="audio" src="assets/track.mp3" preload="metadata" loop></audio>
+        <small id="audio-error" role="status" hidden>Не удалось воспроизвести трек</small>
+      </section>
+
+      <section class="discord-card" hidden>
+        <div class="discord-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#discord-mark"/></svg><span class="status-dot" id="status-dot"></span></div>
+        <div class="discord-copy">
+          <strong id="discord-name">Discord</strong>
+          <span id="discord-status"></span>
+        </div>
+      </section>
+      </div>
+    </section>
+    <footer>made with <span>♥</span></footer>
+    
+  </main>
+  <script src="winter.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

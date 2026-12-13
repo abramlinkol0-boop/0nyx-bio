@@ -1,0 +1,16 @@
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.visitors {
+  position: absolute;
+  left: 5vw;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+  font: 13px ui-monospace, Consolas, monospace;
+  animation: fade .6s .6s backwards;
+}
+.visitors svg { width: 20px; height: 20px; }
+@media (max-width: 800px) {
+  .visitors { left: 22px; bottom: 20px; }
+}
