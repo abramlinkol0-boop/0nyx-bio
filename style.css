@@ -43,7 +43,7 @@ button, a {
   -webkit-tap-highlight-color: transparent;
 }
 svg { display: block; width: 24px; height: 24px; fill: currentColor; }
-.arrow, .enter svg, #mute svg, .visitors svg {
+.arrow, .enter svg, #mute svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.65;
@@ -430,8 +430,7 @@ footer {
   & #seek:hover { mask-size: 100% 29px; }
   & .wave::after { top: 4px; bottom: 4px; }
   & .discord-card { padding: 10px 16px; border: 1px solid var(--ice-line); background: var(--ice-surface); border-radius: 18px; }
-  & .visitors { left: max(5vw,20px); }
-  & .visitors, & footer { opacity: .8; color: #eee; }
+  & footer { opacity: .8; color: #eee; }
 }
 @keyframes frost-breathe { from { opacity: .92; } to { transform: scale(1.055); opacity: .65; } }
 @keyframes frost-pulse { 50% { box-shadow: 0 0 0 5px #ffffff09,0 0 26px #fff4; } }
@@ -525,3 +524,119 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .lyric-phrase .held::after { display: none; }
 }
+
+/* Позиция и яркость зависят от времени аудио, в том числе на паузе. */
+.frost-sync {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.frost-sync .lyric-phrase {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.frost-sync .lyric-phrase > span {
+  --light: 0;
+  transition: none;
+  color: rgb(calc(172 + 83 * var(--light)) calc(179 + 76 * var(--light)) calc(187 + 68 * var(--light)));
+  text-shadow: 0 0 1px rgb(255 255 255 / calc(.78 * var(--light))),
+    0 0 7px rgb(235 248 255 / calc(.7 * var(--light))),
+    0 0 16px rgb(219 239 255 / calc(.48 * var(--light)));
+}
+/* Один проход блика за время каждого слова или слога. */
+@media (prefers-reduced-motion: no-preference) {
+  .frost-sync .lyric-phrase > span::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto auto -1px 0;
+    width: 50%;
+    height: 1px;
+    opacity: calc(.87 * var(--light));
+    background: linear-gradient(90deg, transparent, #edfbff9c 34%, white 62%, transparent);
+    transform: translateX(var(--sung, 0%));
+  }
+}
+
+
+/* Иней. Сдвигаем целый слой на долю ширины волны с субпиксельной точностью. */
+[data-design=frost] {
+  & .wave::after { display: none; }
+  & #seek::-webkit-slider-thumb { background: transparent; }
+  & #seek::-moz-range-thumb { background: transparent; }
+  & #seek {
+    background: linear-gradient(90deg, #fff 0%, #fff var(--played,0%), #ffffff52 var(--played,0%));
+  }
+  & .wave::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 26px 40px at var(--played,0%) 50%,white, #effaff66 39%, transparent 97%);
+    mask: var(--wave) center / 100% 35px no-repeat;
+    opacity: 0;
+    transition: opacity .45s;
+  }
+  & .playing .wave::before, & .wave:hover::before { opacity: 1; }
+  & .ice-rail { position: absolute; inset: 0; overflow: clip; overflow-clip-margin: 7px; pointer-events: none; }
+  & .ice-cursor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translate3d(var(--played,0%),0,0);
+    will-change: transform;
+  }
+  & .ice-cursor::before, & .ice-cursor::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  & .ice-cursor::before {
+    inset: 4px auto 4px -1px;
+    width: 2px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 5px #fff, 0 0 12px #e9faffbb;
+    transition: scale .28s;
+  }
+  & .wave:active .ice-cursor::before { scale: 1.5 1.16; }
+  & .ice-cursor::after {
+    top: 2px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    background: white;
+    rotate: 45deg;
+    box-shadow: 0 0 7px white;
+    border-radius: 2px;
+  }
+  & .playing .ice-cursor::after { animation: ice-glint 1.9s ease-in-out infinite; }
+  & .preview { z-index: 2; }
+  & .preview:not(:empty) { animation: ice-peek .2s ease-out; }
+  & .playing .cover { animation: ice-float 5.4s ease-in-out infinite; }
+  & .cover { transition: translate .45s, filter .4s, opacity .4s; }
+  & .music-player::after {
+    content: "";
+    position: absolute;
+    height: 1px;
+    top: -1px;
+    left: 10%;
+    width: 25%;
+    background: linear-gradient(90deg, transparent, #ffffffdb, transparent);
+    filter: drop-shadow(0 0 4px #fff);
+    pointer-events: none;
+    opacity: 0;
+  }
+  & .music-player.playing::after { animation: ice-trace 6s ease-in-out infinite; }
+  & .playing .state { animation: ice-peek .45s ease-out; }
+}
+@keyframes ice-glint { 50% { scale: .68; opacity: .82; } }
+@keyframes ice-peek { from { transform: translateY(3px); opacity: 0; } }
+@keyframes ice-float { 50% { translate: 0 -2px; filter: grayscale(1) brightness(1.09); } }
+@keyframes ice-trace {
+  0% { transform: translateX(0); opacity: 0; }
+  24%, 55% { opacity: .84; }
+  79%, 100% { transform: translateX(220%); opacity: 0; }
+}
+

@@ -44,108 +44,129 @@ function animateTitle() {
 }
 animateTitle();
 
-// Синхронизируем и начало слога, и окончание ноты с позицией MP3.
-function setupLyrics(audio) {
+// В «Инее» движение строки и свет рассчитываются по одному времени MP3.
+function setupFrostLyrics(audio) {
   if (!profile.lyrics?.length) return;
-  const cues = profile.lyrics.map(([start, text, offsets = [], end], index) => {
-    const words = text.trim() ? text.trim().split(/\s+|\|/) : [];
-    const times = offsets.length === words.length - 1
-      ? [start, ...offsets.map(offset => start + offset)] : [];
-    const next = profile.lyrics[index + 1]?.[0] ?? Infinity;
-    return { start, text, words, times, end: Math.min(end ?? next, next) };
-  });
   const line = document.createElement('div');
-  line.className = 'lyric-line';
+  line.className = 'lyric-line frost-sync';
   line.setAttribute('role', 'group');
   line.setAttribute('aria-label', 'Текст песни');
   $('.timeline').before(line);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let active, current, lit, timer, frame;
+  const rows = [];
+  const notes = [];
 
-  function show(cue, smooth, repeated) {
-    const previous = current;
-    current = document.createElement('span');
-    current.className = 'lyric-phrase';
-    current.classList.toggle('sliced', !!cue?.text.includes('|'));
-    if (!cue?.words.length) {
-      current.textContent = '✦';
-      current.setAttribute('aria-hidden', 'true');
-    } else {
-      cue.words.forEach((word, i) => {
-        const span = document.createElement('span');
-        span.textContent = word;
-        const duration = (cue.times[i + 1] ?? cue.end) - cue.times[i];
-        if (Number.isFinite(duration)) {
-          const attack = Math.min(145, duration * 450);
-          span.style.setProperty('--attack', attack + 'ms');
-          span.style.setProperty('--release', Math.min(265, duration * 820) + 'ms');
-          if (duration >= .41) span.classList.add('held');
-        }
-        if (i && !word.startsWith('-')) current.append(' ');
-        current.append(span);
+  // Повтор одной фразы оставляет буквы на месте и запускает новую волну света.
+  for (const [start, text, offsets = [], end] of [[0, ''], ...profile.lyrics]) {
+    let row = rows.at(-1);
+    if (!row || row.text !== text) {
+      const el = document.createElement('span');
+      el.className = 'lyric-phrase' + (text.includes('|') ? ' sliced' : '');
+      el.setAttribute('aria-hidden', 'true');
+      if (!text) el.textContent = '✦';
+      else text.trim().split(/\s+|\|/).forEach((word, i) => {
+        if (i && !word.startsWith('-')) el.append(' ');
+        const part = document.createElement('span');
+        part.textContent = word;
+        el.append(part);
       });
+      line.append(el);
+      row = { start, text, el, notes: [], visible: false };
+      rows.push(row);
     }
-    line.replaceChildren(current);
-    lit = null;
-    if (!smooth) return;
-    const beat = cue?.times[1] - cue?.start;
-    const fast = beat < .21;
-    if (previous && !repeated) {
-      previous.setAttribute('aria-hidden', 'true');
-      previous.querySelector('.is-current')?.classList.remove('is-current');
-      line.prepend(previous);
-      const fade = previous.animate([
-        { opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }
-      ], { duration: fast ? 110 : 205, easing: 'ease-out', fill: 'forwards' });
-      fade.onfinish = () => previous.remove();
-    }
-    current.animate([
-      { opacity: repeated ? .65 : fast ? .45 : .12, transform: 'translateY(3px)' },
-      { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: repeated ? 235 : fast ? 175 : 365, easing: 'cubic-bezier(.2,.68,.24,1)' });
+    row.end = end;
+    if (!text || offsets.length + 1 !== row.el.children.length) continue;
+    const times = [start, ...offsets.map(offset => start + offset)];
+    times.forEach((time, i) => {
+      const note = { start: time, end: times[i + 1] ?? end, el: row.el.children[i] };
+      notes.push(note);
+      row.notes.push(note);
+    });
+  }
+  notes.forEach((note, i) => {
+    note.end = Math.min(note.end ?? Infinity, notes[i + 1]?.start ?? Infinity);
+    note.length = note.end - note.start;
+    note.held = note.length >= .41 && Number.isFinite(note.length);
+
+  });
+  // На стыке слов обе огибающие пересекаются ровно на метке вокала.
+  notes.forEach((note, i) => {
+    const width = Math.min(.095, note.length * .39);
+    const prev = notes[i - 1], next = notes[i + 1];
+    note.attack = prev && prev.end >= note.start - .001 ? prev.release : width;
+    note.release = next && next.start <= note.end + .001
+      ? Math.min(width, next.length * .39) : Math.min(.15, note.length * .6);
+  });
+  rows.forEach((row, i) => {
+    const prev = rows[i - 1];
+    const gap = row.start - (prev?.end ?? row.start);
+    row.lead = Math.min(.28, .105 + Math.max(0, gap) * .65);
+    row.tail = Math.min(.09, (row.notes[0]?.length ?? .3) * .42);
+  });
+  function ease(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  }
+  function blend(row, time) {
+    if (motion.matches) return Number(time >= row.start);
+    return ease((time - row.start + row.lead) / (row.lead + row.tail));
   }
 
+  let frame, lit;
   function sync() {
     cancelAnimationFrame(frame);
-    clearTimeout(timer);
     const time = audio.currentTime;
-    let next = cues.findIndex(cue => cue.start > time);
-    if (next < 0) next = cues.length;
-    const cue = cues[next - 1];
-    const running = !audio.seeking && !audio.paused && audio.playbackRate > 0;
-    const smooth = running && !motion.matches && !document.hidden;
-    line.classList.toggle('instant', !smooth);
-    if (!current || active !== cue) {
-      const repeated = !!cue?.text && cue.text === active?.text;
-      active = cue;
-      show(cue, smooth, repeated);
-    }
-    const times = cue?.times || [];
-    let word = times.findIndex(start => start > time);
-    if (word < 0) word = times.length;
-    const singing = word > 0 && time < cue.end;
-    const highlighted = singing ? current.children[word - 1] : null;
-    if (lit !== highlighted) {
+    let current = null;
+    rows.forEach((row, i) => {
+      const incoming = i ? blend(row, time) : 1;
+      const outgoing = rows[i + 1] ? blend(rows[i + 1], time) : 0;
+      const opacity = incoming - outgoing;
+      if (row.visible !== (opacity > 0)) {
+        row.visible = opacity > 0;
+        if (!row.visible) row.el.setAttribute('aria-hidden', 'true');
+        row.el.style.visibility = row.visible ? 'visible' : 'hidden';
+      }
+      if (!row.visible) return;
+      const hidden = !row.text || time < row.start || time >= (rows[i+1]?.start ?? Infinity);
+      if (row.el.getAttribute('aria-hidden') !== String(hidden)) {
+        row.el.setAttribute('aria-hidden', String(hidden));
+      }
+      row.el.style.opacity = opacity.toFixed(4);
+      row.el.style.transform = motion.matches ? 'none'
+        : 'translateY(' + ((1 - incoming - outgoing) * 9).toFixed(2) + 'px)';
+
+      // У нескольких повторов может быть один и тот же элемент слова.
+      const lights = new Map();
+      for (const note of row.notes) {
+        const active = time + 1e-7 >= note.start && time + 1e-7 < note.end;
+        if (active) current = note.el;
+        const level = motion.matches ? Number(active) :
+          ease(.5 + (time - note.start) / (2 * note.attack)) *
+          ease(.5 + (note.end - time) / (2 * note.release));
+        const prior = lights.get(note.el);
+        if (!prior || level > prior.level) lights.set(note.el, { level, note });
+      }
+      for (const [el, { level, note }] of lights) {
+        const light = level.toFixed(3);
+        if (el.style.getPropertyValue('--light') !== light) el.style.setProperty('--light', light);
+        if (level && note.length > 0 && Number.isFinite(note.length) && !motion.matches) {
+          const progress = Math.min(1, Math.max(0, (time - note.start) / note.length));
+          // Быстрые слоги идут ровно, на длинной ноте блик замедляется к концу.
+          const sweep = note.held ? progress * (1.42 - .42 * progress) : progress;
+          el.style.setProperty('--sung', (100 * sweep).toFixed(2) + '%');
+        }
+      }
+    });
+    if (lit !== current) {
       lit?.classList.remove('is-current');
-      lit = highlighted;
+      lit = current;
       lit?.classList.add('is-current');
     }
-    const boundary = singing ? (times[word] ?? cue.end) : cues[next]?.start;
-    const sustained = lit?.classList.contains('held') && !motion.matches;
-    if (sustained) {
-      const start = times[word - 1];
-      const progress = (time - start) / (boundary - start);
-      lit.style.setProperty('--sung', (progress * 100).toFixed(2) + '%');
-    }
-    if (!running || !Number.isFinite(boundary)) return;
-    const delay = (boundary - time) * 1000 / audio.playbackRate;
-    if (!document.hidden && (sustained || delay < 90)) {
+    if (!audio.paused && !audio.ended && !document.hidden && !audio.seeking) {
       frame = requestAnimationFrame(sync);
-    } else {
-      timer = setTimeout(sync, Math.max(12, delay - (document.hidden ? 0 : 75)));
     }
   }
-  for (const event of ['playing', 'pause', 'timeupdate', 'seeking', 'seeked', 'ratechange', 'ended']) {
+  for (const event of ['playing', 'pause', 'seeking', 'seeked', 'ratechange', 'ended']) {
     audio.addEventListener(event, sync);
   }
   document.addEventListener('visibilitychange', sync);
@@ -154,10 +175,9 @@ function setupLyrics(audio) {
   return sync;
 }
 
-
 function setupPlayer() {
   const audio = $('#audio');
-  const syncLyrics = setupLyrics(audio);
+  const syncLyrics = setupFrostLyrics(audio);
   const play = $('#play-button');
   const mute = $('#mute');
   const error = $('#audio-error');
@@ -172,25 +192,63 @@ function setupPlayer() {
   function clock(seconds) {
     return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
   }
+  // Индикатор движется по часам трека, без накопления задержки после перемотки.
+  let progressFrame, lastSecond = -1;
   function syncTime() {
     if (seek.disabled) return;
     const time = audio.currentTime;
+    const position = Math.min(100, Math.max(0, 100 * time / audio.duration));
+    wave.style.setProperty('--played', position.toFixed(5) + '%');
     seek.value = time;
-    wave.style.setProperty('--played', (time / audio.duration * 100) + '%');
-    elapsed.textContent = clock(time);
-    seek.setAttribute('aria-valuetext', elapsed.textContent + ' из ' + duration.textContent);
+    if (lastSecond !== Math.floor(time)) {
+      lastSecond = Math.floor(time);
+      elapsed.textContent = clock(time);
+      seek.setAttribute('aria-valuetext', elapsed.textContent + ' из ' + duration.textContent);
+    }
+  }
+  function followAudio() {
+    cancelAnimationFrame(progressFrame);
+    syncTime();
+    if (!audio.paused && !audio.ended && !audio.seeking && !document.hidden && !seek.disabled) {
+      progressFrame = requestAnimationFrame(followAudio);
+    }
   }
   function syncDuration() {
     seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
     if (seek.disabled) return;
     seek.max = audio.duration;
     duration.textContent = clock(audio.duration);
-    syncTime();
+    lastSecond = -1;
+    followAudio();
   }
   audio.addEventListener('durationchange', syncDuration);
-  for (const event of ['timeupdate', 'seeking', 'seeked', 'ended']) {
-    audio.addEventListener(event, syncTime);
+  for (const event of ['playing', 'pause', 'seeking', 'seeked', 'ended', 'ratechange']) {
+    audio.addEventListener(event, followAudio);
   }
+  document.addEventListener('visibilitychange', followAudio);
+  if (document.documentElement.dataset.design === 'frost') {
+    const cursor = document.createElement('span');
+    cursor.className = 'ice-cursor';
+    cursor.setAttribute('aria-hidden', 'true');
+    const rail = document.createElement('span');
+    rail.className = 'ice-rail';
+    rail.append(cursor);
+    wave.append(rail);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function feedback(button) {
+      if (reduced.matches) return;
+      const icon = button.querySelector('svg');
+      icon.getAnimations().forEach(animation => animation.cancel());
+      icon.animate([
+        { transform: 'scale(.73) rotate(-10deg)' },
+        { transform: 'scale(1.09) rotate(2deg)', offset: .56 },
+        { transform: 'none' }
+      ], { duration: 380, easing: 'cubic-bezier(.24,.65,.32,1)' });
+    }
+    for (const event of ['play', 'pause']) audio.addEventListener(event, () => feedback(play));
+    audio.addEventListener('volumechange', () => feedback(mute));
+  }
+
   seek.addEventListener('pointermove', event => {
     if (seek.disabled || event.pointerType === 'touch') return;
     const rect = seek.getBoundingClientRect();
@@ -352,4 +410,7 @@ function setupPresence(id) {
   connect();
 }
 if (hasId) setupPresence(discordId);
+
+
+
 
