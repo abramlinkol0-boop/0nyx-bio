@@ -14,3 +14,23 @@
 @media (max-width: 800px) {
   .visitors { left: 22px; bottom: 20px; }
 }
+/* Блик на нике — тот же, что на логотипах проектов */
+html[data-design="frost"] .page .username {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  color: transparent;
+  background: linear-gradient(115deg, #ddd 0 38%, #777 41.7%, #fff 50%, #777 58.3%, #ddd 62% 100%) 0 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 14px #fff4) drop-shadow(0 0 38px #fff2);
+  animation: rise .75s .3s var(--ease) backwards, nick-glint 6s 1.2s linear infinite;
+}
+@keyframes nick-glint { 0%,82% { background-position: 0 0; } 97%,100% { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="frost"] .page .username { animation: rise .75s .3s var(--ease) backwards; background: #ddd; -webkit-background-clip: text; background-clip: text; }
+}
+
+/* Обо мне — под ником, над разделителем и соцсетями */
+.about { max-width: 30em; margin: 10px auto 0; font-size: 14px; line-height: 1.6; text-align: center; color: #bbb; text-wrap: balance; }
