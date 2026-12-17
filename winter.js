@@ -4,6 +4,11 @@
   if (!ctx) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let flakes, width, height, frame, previous;
+  let mouseX = -999, mouseY = -999;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'touch') { mouseX = e.clientX; mouseY = e.clientY; }
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mouseX = mouseY = -999; });
   function resize() {
     const ratio = Math.min(devicePixelRatio, 2);
     width = innerWidth;
@@ -25,6 +30,14 @@
     for (const flake of flakes) {
       flake.y += flake.speed * dt;
       if (flake.y > height + 10) flake.y = -10;
+      const dx = flake.x - mouseX, dy = flake.y - mouseY, far = Math.hypot(dx, dy);
+      if (far < 110 && far > 0 && !reduced.matches) {
+        const push = (1 - far / 110) * 90 * dt;
+        flake.x += dx / far * push;
+        flake.y += dy / far * push;
+      }
+      // Сдвинутые за край снежинки возвращаются с другой стороны.
+      flake.x = (flake.x + width) % width;
       const angle = now / 1700 + flake.phase;
       const x = flake.x + 18 * Math.sin(angle);
       const r = flake.r;

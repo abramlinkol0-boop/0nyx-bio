@@ -13,6 +13,7 @@
     if (!entry.isIntersecting || document.querySelector('.page').hidden) return;
     section.classList.add('seen');
     watch.disconnect();
-  }, { threshold: .25 });
+  }, { threshold: .05 });
   watch.observe(section);
 })();
+

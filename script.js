@@ -30,8 +30,11 @@ function animateTitle() {
   const cycle = hold + letters.length * 110 + 550;
   const start = Date.now();
   let timer;
+  const reduceTitle = matchMedia('(prefers-reduced-motion: reduce)');
+  reduceTitle.addEventListener('change',tick);
   function tick() {
     clearTimeout(timer);
+    if (reduceTitle.matches) { document.title = '@' + nick; return; }
     const t = Math.max(0, Date.now() - start) % cycle;
     const count = t < typing ? Math.floor(t / 180)
       : Math.max(0, letters.length - Math.floor(Math.max(0, t - hold) / 110));
@@ -180,6 +183,30 @@ function setupPlayer() {
   const syncLyrics = setupFrostLyrics(audio);
   const play = $('#play-button');
   const mute = $('#mute');
+  const volumeToggle = $('#volume-toggle');
+  const volumePanel = $('#volume-panel');
+  const volumeControl = $('.volume-control');
+  const slider = $('#volume');
+
+  function showVolume(open) {
+    volumePanel.hidden = !open;
+    volumeToggle.setAttribute('aria-expanded', String(open));
+    volumeToggle.setAttribute('aria-label', open ? 'Закрыть регулятор громкости' : 'Громкость');
+    volumeToggle.title = open ? 'Закрыть' : 'Громкость ' + slider.value + '%';
+    if (open) slider.focus({preventScroll:true});
+  }
+  volumeToggle.onclick = () => showVolume(volumePanel.hidden);
+  function dismissVolume(event) {
+    if (!volumePanel.hidden && !volumeControl.contains(event.target)) showVolume(false);
+  }
+  document.addEventListener('pointerdown', dismissVolume);
+  document.addEventListener('focusin', dismissVolume);
+  volumeControl.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !volumePanel.hidden) {
+      showVolume(false);
+      volumeToggle.focus({preventScroll:true});
+    }
+  });
   const error = $('#audio-error');
   $('#track-title').textContent = profile.trackTitle;
 
@@ -247,7 +274,7 @@ function setupPlayer() {
     }
     for (const event of ['play', 'pause']) audio.addEventListener(event, () => feedback(play));
     // Значок подпрыгивает только при смене режима, а не на каждом шаге ползунка.
-    mute.addEventListener('soundtoggle', () => feedback(mute));
+    mute.addEventListener('soundtoggle', () => feedback(volumeToggle));
   }
 
   seek.addEventListener('pointermove', event => {
@@ -284,37 +311,52 @@ function setupPlayer() {
   }
   play.onclick = () => audio.paused ? start() : audio.pause();
   const welcome = $('.welcome');
-  welcome.addEventListener('click', () => {
-    start();
-
-    const portrait = $('.portrait');
-    const from = portrait.getBoundingClientRect();
-    welcome.inert = true;
-    welcome.classList.add('leaving');
-    $('.page').hidden = false;
-    // Сохраняем аватар на экране при переходе между разными сетками.
-    const slot = $('.portrait-slot');
-    const to = slot.getBoundingClientRect();
-    const spacer = document.createElement('span');
-    spacer.style.height = from.height + 'px';
-    spacer.className = 'portrait-spacer';
-    portrait.replaceWith(spacer);
-    slot.replaceWith(portrait);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const timing = { duration: 860, easing: 'cubic-bezier(.2,.8,.2,1)' };
-      portrait.animate([
-        { transform: 'translate(' + (from.left-to.left) + 'px,' + (from.top-to.top) + 'px) scale(' + from.width/to.width + ',' + from.height/to.height + ')' },
-        { transform: 'none' }
-      ], timing);
+  const page = $('.page');
+  const sound = $('.sound');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function navigate(view) {
+    const home = view === 'home';
+    const from = page.hidden && view === 'profile' && !reduced.matches
+      ? $('.signature .avatar').getBoundingClientRect() : null;
+    if (home) audio.pause();
+    else if (page.hidden) {
+      connectGain();
+      start();
     }
-    $('.username').focus({ preventScroll: true });
-    setTimeout(() => welcome.remove(), 500);
-  }, { once: true });
+    welcome.hidden = !home;
+    page.hidden = home;
+    document.body.classList.toggle('entered',!home);
+    if (from) {
+      const avatar = $('.identity .avatar');
+      const to = avatar.getBoundingClientRect();
+      const dx = from.left - to.left + (from.width - to.width) / 2;
+      const dy = from.top - to.top + (from.height - to.height) / 2;
+      avatar.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` },
+        { transform: 'none' }
+      ], { duration: 860, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    $('.stage').scrollIntoView({behavior: reduced.matches || home ? 'instant' : 'smooth'});
+    (home ? welcome : $('.username')).focus({preventScroll:true});
+    if (location.hash === '#projects') {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  document.querySelectorAll('[data-view]').forEach(button => {
+    button.onclick = () => navigate(button.dataset.view);
+  });
+  welcome.onclick = () => navigate('profile');
+
+  for (const event of ['waiting','playing','pause','error','canplay']) {
+    audio.addEventListener(event, () => {
+      $('.music-player').classList.toggle('loading',event === 'waiting' && !audio.paused);
+      if (event === 'error') error.hidden = false;
+    });
+  }
   audio.onplay = audio.onpause = audio.onended = updatePlay;
   updatePlay();
 
   // Громкость: при каждом входе 50%.
-  const slider = $('#volume');
   let level = 0.5, lastLevel = level, silent = false, context, gain;
   audio.volume = level;
   // iPhone и iPad игнорируют audio.volume, там громкость задаётся через Web Audio.
@@ -323,10 +365,16 @@ function setupPlayer() {
     const off = audio.muted || level === 0;
     audio.volume = level;
     if (gain) gain.gain.value = audio.muted ? 0 : level;
-    slider.value = Math.round(level * 100);
+    slider.value = off ? 0 : Math.round(level * 100);
     slider.style.setProperty('--level', slider.value + '%');
+    slider.setAttribute('aria-valuetext', slider.value + '%');
     $('#volume-value').textContent = slider.value + '%';
+    if (volumePanel.hidden) volumeToggle.title = 'Громкость ' + slider.value + '%';
+    volumeToggle.classList.toggle('muted', off);
+    sound.setAttribute('aria-pressed',String(!off));
+    sound.querySelector('.sound-label').textContent = off ? 'Звук выкл.' : 'Звук вкл.';
     mute.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
+    mute.title = mute.getAttribute('aria-label');
     $('#waves').setAttribute('d', off ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12');
     if (off !== silent) {
       silent = off;
@@ -346,7 +394,7 @@ function setupPlayer() {
     if (context.state !== 'running') context.resume();
   }
   audio.addEventListener('play', connectGain);
-  welcome.addEventListener('click', connectGain);
+  sound.onclick = () => mute.click();
   play.addEventListener('click', connectGain);
   slider.oninput = () => {
     level = slider.valueAsNumber / 100;
@@ -459,6 +507,7 @@ function setupPresence(id) {
   connect();
 }
 if (hasId) setupPresence(discordId);
+
 
 
 
