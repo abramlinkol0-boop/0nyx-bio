@@ -73,7 +73,6 @@
   .author {margin:18px 0}
   .project {padding-top:28px}
   .project h2 {font-size:min(15vw,106px);margin:18px 0 14px}
-  .edition {letter-spacing:.2em}
   .contacts,.links {margin-top:20px;gap:16px;font-size:13px}
   .contacts a {column-gap:6px}
   #discord-status {left:auto;right:0}

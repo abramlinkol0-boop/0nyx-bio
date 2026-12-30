@@ -21,7 +21,32 @@ for (const key of ['telegram', 'discord']) {
   }
 }
 
-document.title = $('.username').textContent + ' — портфолио разработчика';
+// По часам вычисляем кадр заново даже после заморозки фоновой вкладки.
+function animateTitle() {
+  const letters = typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter().segment(nick), item => item.segment)
+    : Array.from(nick);
+  const typing = letters.length * 180;
+  const hold = typing + 1600;
+  const cycle = hold + letters.length * 110 + 550;
+  const start = Date.now();
+  let timer;
+  const reduceTitle = matchMedia('(prefers-reduced-motion: reduce)');
+  reduceTitle.addEventListener('change',tick);
+  function tick() {
+    clearTimeout(timer);
+    if (reduceTitle.matches) { document.title = '@' + nick; return; }
+    const t = Math.max(0, Date.now() - start) % cycle;
+    const count = t < typing ? Math.floor(t / 180)
+      : Math.max(0, letters.length - Math.floor(Math.max(0, t - hold) / 110));
+    const title = '@' + letters.slice(0, count).join('');
+    if (document.title !== title) document.title = title;
+    timer = setTimeout(tick, document.hidden ? 250 : 70);
+  }
+  document.addEventListener('visibilitychange', tick);
+  tick();
+}
+animateTitle();
 
 // Синхронизация подсветки с аудио.
 function setupLyrics(audio) {
