@@ -15,6 +15,13 @@
 .details h2 {font:600 clamp(72px,7.2vw,150px)/1 var(--display);letter-spacing:-.052em;margin:0 0 1.5vw}
 .author {display:flex;align-items:center;gap:15px;margin:26px 0 16px;font:italic 600 clamp(23px,2vw,42px)/1.2 var(--display)}
 .avatar {display:block;border:1px solid #ffffff75;object-fit:cover;border-radius:50%;filter:grayscale(1)}
+.languages {
+  display:flex;align-items:center;flex-wrap:wrap;gap:12px clamp(14px,2vw,32px);
+  margin-top:22px;list-style:none;color:#ddd;font-size:clamp(13px,1vw,17px);font-weight:600;
+}
+.languages li {display:flex;align-items:center;gap:8px}
+.languages svg {width:22px;height:22px;color:var(--white)}
+.languages + .contacts {margin-top:14px}
 .details p,.project p:not(.platform) {font-size:clamp(16px,1.2vw,22px);color:#d0d0d0;line-height:1.68;text-wrap:pretty}
 .contacts,.links,.links a,.contacts a {display:flex;gap:10px;align-items:center}
 .contacts,.links {gap:clamp(20px,2.3vw,50px);flex-wrap:wrap;margin-top:20px;font-size:clamp(14px,1vw,19px);font-weight:600;letter-spacing:.045em}
@@ -84,5 +91,7 @@
   .end {font-size:9px;letter-spacing:.12em;min-height:96px;padding-inline:7vw}
 }
 @media(max-width:360px) {
+  .languages li {gap:6px}
+  .languages svg {width:19px;height:19px}
   .links {gap:12px;font-size:12px}
 }
