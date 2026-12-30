@@ -1,6 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const nick = profile.nick.trim().replace(/^@+/, '') || 'nick';
-$('.username').textContent = nick[0].toUpperCase() + nick.slice(1);
+const initial = document.createElement('span');
+initial.className = 'initial';
+initial.textContent = nick[0].toUpperCase();
+$('.username').replaceChildren(initial, nick.slice(1));
 document.querySelectorAll('.handle').forEach(el => el.textContent = '@' + nick);
 
 

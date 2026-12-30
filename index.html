@@ -10,16 +10,22 @@
   <meta property="og:description" content="Разработка идей и воплощение их в реальность.">
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="assets/angel-clean.png" as="image" fetchpriority="high">
-  <script src="config.js?v=13"></script>
-  <link rel="stylesheet" href="style.css?v=48">
-  <link rel="stylesheet" href="projects.css?v=50">
-  <link rel="stylesheet" href="life.css?v=47">
+  <link rel="preload" href="fonts/prata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="projects.css">
+  <link rel="stylesheet" href="life.css">
+  <link rel="stylesheet" href="motion.css">
 </head>
 <body>
   <header class="mast">
+    <a href="#home" class="signature" aria-label="Вернуться к заставке">
+      <img class="avatar" src="assets/avatar.webp" alt="" width="36" height="36">
+      <span class="handle">@proslavl3n</span>
+    </a>
     <nav aria-label="Навигация" class="nav">
-      <a href="#home" aria-current="location">Главная</a>
-      <a href="#profile">Обо мне</a>
+      <a href="#profile" aria-current="location">Обо мне</a>
       <a href="#projects">Проекты</a>
     </nav>
     <button type="button" class="sound" aria-label="Включить музыку">
@@ -27,23 +33,26 @@
       <span class="sound-label">Музыка</span>
     </button>
   </header>
-  <main>
-    <section id="home" aria-labelledby="hero-title">
+  <section id="home" aria-labelledby="hero-title">
       <div class="portrait" aria-hidden="true"></div>
+      <canvas id="dust" aria-hidden="true"></canvas>
+      <div class="rails" aria-hidden="true"><i></i><i></i></div>
       <div class="intro">
         <div class="byline">
           <h1 id="hero-title"><span class="username">Proslavl3n</span><i class="spark" aria-hidden="true"></i></h1>
         </div>
       </div>
-      <a class="scroll" href="#profile" aria-label="Перейти к профилю"><svg class="stroke" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 1v37M4 29l8 9 8-9"/></svg></a>
-    </section>
-    <section id="profile" class="chapter" aria-labelledby="about-title">
+      <a class="scroll" href="#profile" aria-label="Войти — перейти к профилю">
+        <span>Войти</span><svg class="stroke" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 1v37M4 29l8 9 8-9"/></svg>
+      </a>
+  </section>
+  <main>
+    <section id="profile" class="chapter" aria-labelledby="about-title" tabindex="-1">
       <div class="wrap">
         <div class="identity">
           <div class="profile-scene" aria-hidden="true"></div>
           <div class="details">
-            <h2 id="about-title">Обо мне</h2>
-            <div class="author"><img class="avatar" src="assets/avatar.webp" alt="" width="44" height="44"><span class="handle">@proslavl3n</span></div>
+            <h2 id="about-title">Обо <em>мне</em></h2>
             <p>Больше двух лет занимаюсь разработкой. Один из моих проектов — SacredVisuals, визуальный клиент для Minecraft.</p>
             <ul class="languages" aria-label="Языки программирования">
               <li>
@@ -124,7 +133,7 @@
         <article class="project">
           <div class="sigil" aria-hidden="true"><img class="icon sv" src="assets/sacredvisuals.png" width="192" height="192" alt=""></div>
           <div class="body">
-            <h2 id="projects-title">SacredVisuals</h2>
+            <h2 id="projects-title">Sacred<em>Visuals</em></h2>
             <p class="platform">Minecraft Java 1.21.11 &nbsp; · &nbsp; Fabric</p>
             <p>Визуальный клиент для анархических и гриферских серверов. Настройки мира, интерфейса и эффектов собраны в одном меню.</p>
             <p>Таймеры событий FunTime и HolyWorld, конфиги под разные режимы, плащи, крылья и рюкзаки.</p>
@@ -143,10 +152,10 @@
   <footer class="end">
     <a href="#home" class="handle">@proslavl3n</a>
     <span><span class="bio" aria-hidden="true"></span></span>
-    <a class="up" href="#home" aria-label="Наверх"><svg viewBox="0 0 24 28" class="stroke" aria-hidden="true"><path d="M12 1v25M4 17l8 9 8-9"/></svg></a>
+    <a class="up" href="#profile" aria-label="Наверх"><svg viewBox="0 0 24 28" class="stroke" aria-hidden="true"><path d="M12 1v25M4 17l8 9 8-9"/></svg></a>
   </footer>
-  <script src="script.js?v=49"></script>
-  <script src="projects.js?v=46"></script>
-  <script src="life.js?v=46"></script>
+  <script src="script.js"></script>
+  <script src="projects.js"></script>
+  <script src="life.js"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
     else frame = then = 0;
   }
   function aim(nx, ny) {
-    if (reduced.matches) return;
+    if (reduced.matches || !portrait.offsetWidth) return;
     tx = nx * -14;
     ty = ny * -9;
     if (!frame) frame = requestAnimationFrame(follow);
@@ -39,7 +39,7 @@
   let active = 0;
   function syncMenu() {
     menu.classList.toggle('over-page', window.scrollY > 48);
-    const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const bottom = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const index = bottom ? sections.length - 1 :
       sections.reduce((found, section, i) => section.getBoundingClientRect().top < innerHeight * .4 ? i : found, 0);
     if (active === index) return;
@@ -50,13 +50,45 @@
   syncMenu();
   addEventListener('scroll', syncMenu, { passive: true });
   addEventListener('resize', syncMenu);
+  addEventListener('hashchange', syncMenu);
 })();
 
 (() => {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const groups = document.querySelectorAll('.portrait, .byline, .profile-scene, .details, .sigil, .project .body, .next-project');
+  const groups = document.querySelectorAll('.profile-scene, .details, .sigil, .project .body, .next-project');
   let observer;
   let sweep;
+  const mist = document.createElement('div');
+  mist.className = 'mist';
+  mist.setAttribute('aria-hidden', 'true');
+  document.body.append(mist);
+
+  const root = document.documentElement;
+  const cover = document.querySelector('#home');
+  function finishEntry() {
+    root.classList.remove('entering');
+    mist.classList.remove('rising');
+    cover.inert = false;
+  }
+  function enterProfile() {
+    root.classList.add('entering');
+    cover.inert = true;
+    mist.classList.add('rising');
+    sweep = mist.animate([
+      {opacity:0}, {opacity:1, offset:.33},
+      {opacity:.94, offset:.46}, {opacity:0}
+    ], {duration:1150, easing:'ease-in-out'});
+    sweep.onfinish = sweep.oncancel = finishEntry;
+  }
+  addEventListener('hashchange', () => {
+    if (location.hash === '#profile' && root.classList.contains('entering')) {
+      window.scrollTo({top:0,behavior:'instant'});
+      document.querySelector('#profile').focus({preventScroll:true});
+    } else if (root.classList.contains('entering')) {
+      sweep?.cancel();
+      finishEntry();
+    }
+  });
 
   function updateMotion() {
     observer?.disconnect();
@@ -93,10 +125,15 @@
     const anchor = event.target.closest('a[href^="#"]');
     const section = anchor && document.getElementById(anchor.hash.slice(1));
     if (!section) return;
+    sweep?.cancel();
+    if (cover.contains(anchor)) {
+      enterProfile();
+      return;
+    }
+    if (section === cover) return;
     const top = section.getBoundingClientRect().top - document.querySelector('.mast').offsetHeight;
     const limit = document.documentElement.scrollHeight - innerHeight;
     const distance = Math.min(limit - scrollY, Math.max(-scrollY, top));
-    sweep?.cancel();
     if (Math.abs(distance) < 100) return;
     const direction = Math.sign(distance);
     sweep = flare.animate([
@@ -105,4 +142,49 @@
       {opacity:0, transform:`translateY(${direction * -10}vh) scaleX(.3)`}
     ], {duration:Math.min(820, 400 + Math.abs(distance) * .24), easing:'ease-in-out'});
   });
+})();
+
+// Редкие светлые пылинки на обложке. На внутренних экранах цикл остановлен.
+(() => {
+  const canvas = document.getElementById('dust');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  let frame, last = 0;
+  const dust = Array.from({length:170}, () => ({
+    x:Math.random(), y:Math.random(), speed: .008 + Math.random()*.014,
+    r:.33 + Math.random()**3 * 1.1, phase:Math.random()*Math.PI*2
+  }));
+  function draw(t) {
+    if (motion.matches) frame=requestAnimationFrame(draw);
+    if (t && t-last < 32) return;
+    last=t;
+    const {clientWidth:w,clientHeight:h}=canvas;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#eeefff';
+    const count = Math.min(dust.length,Math.max(50,w*h/7500));
+    for (let i=0;i<count;i++) {
+      const p=dust[i], x=w*p.x+Math.sin(p.phase+t*.0003)*16;
+      const y=h*(1-((1-p.y+t*.001*p.speed)%1));
+      ctx.globalAlpha=(.42+.31*Math.sin(p.phase+t*.001))*Math.sin(Math.PI*y/h);
+      ctx.beginPath();
+      ctx.arc(x,y,p.r,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  function start() {
+    cancelAnimationFrame(frame);
+    if (document.hidden || !canvas.clientWidth) return;
+    const ratio=Math.min(devicePixelRatio,2);
+    canvas.width=canvas.clientWidth*ratio;
+    canvas.height=canvas.clientHeight*ratio;
+    ctx.scale(ratio,ratio);
+    draw(0);
+  }
+  addEventListener('resize',start);
+  addEventListener('hashchange',start);
+  document.addEventListener('visibilitychange',start);
+  motion.addEventListener('change',start);
+  if ('ResizeObserver' in window) new ResizeObserver(start).observe(canvas);
+  start();
 })();

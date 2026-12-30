@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440" viewBox="0 0 680 440" preserveAspectRatio="none">
+  <filter id="vapour" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".007 .016" numOctaves="5" seed="18" result="clouds"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="flow"/>
+    <feDisplacementMap in="clouds" in2="flow" scale="105" xChannelSelector="R" yChannelSelector="G"/>
+    <feColorMatrix values="0 0 0 0 .84  0 0 0 0 .85  0 0 0 0 .87  1.55 0 0 0 -.65"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#vapour)"/>
+</svg>

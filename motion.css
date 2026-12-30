@@ -1,0 +1,97 @@
+/* Заставка занимает отдельный экран, вне прокрутки портфолио. */
+main {padding-top:var(--head)}
+#profile:focus {outline:none}
+#home {position:fixed;inset:0;height:100%;z-index:12;display:none}
+html:not(:has(#profile:target,#projects:target)) {overflow:hidden}
+html:not(:has(#profile:target,#projects:target)) :is(.mast,main,.end) {display:none}
+html:not(:has(#profile:target,#projects:target)) #home,
+html.entering #home {display:block}
+html.entering #home {pointer-events:none}
+html.entering .mist {z-index:14}
+@media(prefers-reduced-motion:no-preference) {
+  .entering #home {
+    animation:leave-cover .86s cubic-bezier(.62,0,.52,1) both;
+    mask-image:linear-gradient(#000 78%,transparent);
+    mask-size:100% 130%;
+  }
+  .entering main {animation:descend 1.15s cubic-bezier(.33,.05,.18,1) both}
+  .entering .mast {animation:appear .45s .64s both}
+  @keyframes leave-cover {
+    from {transform:translateY(0);mask-position:0 0}
+    to {transform:translateY(-105%);mask-position:0 100%;opacity:0}
+  }
+  @keyframes descend {
+    from {transform:translateY(78vh);opacity:0}
+    38% {opacity:0}
+    to {transform:translateY(0);opacity:1}
+  }
+}
+.section-flare {
+  position:fixed;z-index:9;inset:50% 0 auto;height:1px;
+  pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent 8%,#ffffff4d 43%,white 50%,#ffffff4d 57%,transparent 92%);
+}
+.section-flare::before,.section-flare::after {
+  content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;
+}
+.section-flare::before {
+  width:min(76vw,840px);height:96px;
+  background:radial-gradient(ellipse,#ffffff9c, #ffffff24 17%,transparent 69%);
+}
+.section-flare::after {
+  width:42px;height:56px;background:white;
+  clip-path:polygon(50% 0,53% 46%,100% 50%,53% 54%,50% 100%,47% 54%,0 50%,47% 46%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .mist {
+    position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;opacity:0;
+    background:linear-gradient(165deg,#020203d9,#0b0c0ef5 55%,#000c);
+  }
+  .mist::before,.mist::after {
+    content:"";position:absolute;inset:-40% -20%;
+    background:url("assets/mist.svg") center / 100% 100% no-repeat;
+    mask-image:linear-gradient(transparent,#000 32% 65%,transparent);
+  }
+  .mist.rising::before {animation:mist-rise 1.15s ease-out both}
+  .mist.rising::after {animation:mist-drift 1.15s ease-out both}
+  @keyframes mist-rise {
+    from {transform:translate(-9%,38%)}
+    to {transform:translate(8%,-35%)}
+  }
+  @keyframes mist-drift {
+    from {transform:translate(10%,50%) scaleX(-1);opacity:.65}
+    to {transform:translate(-8%,-22%) scaleX(-1);opacity:.25}
+  }
+  .arriving {--rise:clamp(16px,3vh,32px)}
+  .arriving.from-above {--rise:clamp(-32px,-3vh,-16px)}
+  :is(.profile-scene,.sigil).arriving {
+    animation:scene-in .78s cubic-bezier(.18,.72,.2,1) backwards;
+  }
+  .profile-scene {transform-origin:50% 58%}
+  .sigil {transform-origin:50% 50%}
+  :is(.details,.project .body,.next-project).arriving > * {
+    animation:copy-in .74s var(--ease) backwards;
+  }
+  .arriving:not(.from-above) > :nth-child(2),
+  .arriving.from-above > :nth-last-child(2) {animation-delay:55ms}
+  .arriving:not(.from-above) > :nth-child(3),
+  .arriving.from-above > :nth-last-child(3) {animation-delay:110ms}
+  .arriving:not(.from-above) > :nth-child(n+4),
+  .arriving.from-above > :nth-last-child(n+4) {animation-delay:165ms}
+  
+  @keyframes scene-in {
+    from {opacity:0;scale:1.028}
+    55% {opacity:1}
+  }
+  @keyframes copy-in {
+    from {opacity:0;translate:0 var(--rise);filter:blur(4px)}
+  }
+
+}
+@media(prefers-reduced-motion:reduce) {
+  :root {scroll-behavior:auto}
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+@media(forced-colors:active) {
+  .username {-webkit-text-fill-color:currentColor}
+}
