@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640" fill="none" stroke="white">
+  <defs>
+    <path id="spark" fill="white" stroke="none" d="M0-24C2-4 3-2 14 0 3 2 2 4 0 24-2 4-3 2-14 0-3-2-2-4 0-24Z"/>
+    <g id="arc">
+      <path d="M-160-236A285 285 0 0 0-187 215M-228-148A272 272 0 0 0-263 69" opacity=".79"/>
+      <path d="M-172-238A294 294 0 0 0-293-25" stroke-width="4" stroke-dasharray="1 12" opacity=".62"/>
+      <path d="M-310 0H-262M-285-34V34" opacity=".8"/>
+      <circle cx="-285" r="10" opacity=".8"/>
+      <use href="#spark" x="-285"/>
+      <use href="#spark" transform="translate(-160 -236) scale(.54)"/>
+      <circle cx="-187" cy="215" r="3" fill="white"/>
+    </g>
+  </defs>
+  <use href="#arc"/>
+  <use href="#arc" transform="scale(-1 1)"/>
+</svg>
