@@ -5,7 +5,8 @@ const profile = {
   discord: '',
   discordId: '910541130268037141',
   sacredSite: 'https://sacredvisuals.ru/', 
-  trackTitle: '...',
+  trackTitle: 'Целуй меня',
+  trackVersion: 'by rezqkl (speed up + bass boosted)',
   lyrics: [
     [0.675, 'Целуй меня', [0.505], 1.465],
     [1.505, 'Целуй меня', [0.475], 2.265],

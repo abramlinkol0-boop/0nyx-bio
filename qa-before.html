@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ru" data-design="frost">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
+  <title>@proslavl3n</title>
+  <meta name="description" content="proslavl3n: разработка идей и воплощение их в реальность. Проекты и контакты.">
+  <meta property="og:title" content="@proslavl3n">
+  <meta property="og:description" content="Разработка идей и воплощение их в реальность.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" href="assets/crown-tone.jpg" as="image" fetchpriority="high">
+  <!-- Публичные настройки профиля -->
+  <script src="config.js?v=13"></script>
+  <style>@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url("fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url("fonts/cormorant-garamond-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+@font-face {
+  font-family: 'Manrope';
+  src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Manrope';
+  src: url("fonts/manrope-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+}
+@font-face {
+  font-family: 'Ga Maamli';
+  src: url("fonts/ga-maamli-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --base:#070707;
+  --surface:#111;
+  --white:#fafafa;
+  --silver:#cecece;
+  --muted:#bdbdbd;
+  --line:#ffffff30;
+  --display:'Cormorant Garamond', Georgia, serif;
+  --body:Manrope, Arial, sans-serif;
+  --brand:'Ga Maamli',Manrope,sans-serif;
+  --mono:ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.2,.76,.22,1);
+  --edge:6vw;
+  --inset:11vw;
+  --small:8px;
+  --gap:16px;
+  --room:clamp(24px,3vw,54px);
+  --round:50%;
+  --pill:99px;
+  --glow:0 0 16px #fff6;
+  --light:linear-gradient(110deg,#bbb,#fff 44%,#ccc);
+  --head:clamp(78px,12svh,136px);
+  --foot:clamp(68px,10svh,112px);
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+html { scrollbar-color:#626262 #101010; scrollbar-width:thin; background:var(--base); scroll-behavior:auto }
+body { margin:0; color:var(--white); font:500 15px/1.55 var(--body); -webkit-font-smoothing:antialiased }
+::selection { color:var(--base); background:var(--silver) }
+:is(button,a,input) { font:inherit; color:inherit; padding:0; margin:0; background:none; border:none; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .35s,background-color .4s,transform .4s var(--ease),border-color .35s }
+:focus-visible { outline:2px solid var(--white); outline-offset:4px }
+[tabindex="-1"] { outline:none }
+:is(button,a):active { transform:scale(.96) }
+[aria-disabled=true],:disabled { opacity:.5; cursor:default }
+svg { display:block; width:22px; height:22px; fill:currentColor }
+.arrow,.enter svg,#mute svg,.stroke { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+img { display:block; filter:grayscale(1) }
+h1,h2,h3,p { margin:0 }
+.studio,.studio::before,.scene::before,#snow { position:fixed; inset:0; pointer-events:none }
+.studio { background:radial-gradient(ellipse at 70% 44%,#252525,transparent 63%),radial-gradient(ellipse at 20% 25%,#101010,transparent 55%),var(--base) }
+.studio::before { content:""; background:radial-gradient(ellipse at 50% 48%,transparent 52%,#0008 100%) }
+/* Единая фактура поверх света и портрета, под текстом. */
+.scene::before { content:""; z-index:3; opacity:.085; background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.89' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E") repeat 0 0 / 180px }
+#snow { width:100%; height:100%; z-index:1 }
+.stage,.projects,.end { z-index:2 }
+.mast { position:absolute; top:0; inset-inline:var(--edge); height:var(--head); display:flex; justify-content:space-between; align-items:center; z-index:5; pointer-events:none }
+.mast::before { content:""; order:1; flex:1; height:1px; margin-inline:clamp(16px,2.5vw,52px); background:linear-gradient(90deg,#fff5,transparent 60%,#fff3) }
+.sound { order:2 }
+.sound,.bars { display:flex; align-items:center }
+.sound { pointer-events:auto; padding:14px 0; font:600 clamp(11px,.82vw,14px) var(--body); text-transform:uppercase; letter-spacing:.17em; gap:13px; color:var(--silver) }
+.sound:is(:focus-visible,:active,[aria-pressed=true]) { color:white; text-shadow:var(--glow) }
+.sound-label { text-align:right }
+.sound:focus-visible { border-radius:6px }
+.bars { gap:3px; height:19px }
+.bars i { width:2px; height:100%; border-radius:2px; background:currentColor; transform:scaleY(.65); animation:beats .6s ease-in-out infinite alternate }
+.bars i:nth-child(2) { animation-delay:-.5s }
+.bars i:nth-child(3) { animation-duration:.39s }
+.bars i:nth-child(4) { animation-delay:-.3s }
+.bars i:nth-child(5) { animation-duration:.5s }
+.sound[aria-pressed=false] .bars i,.music-player:not(.playing) .bars i { animation:none; transform:scaleY(.3) }
+.sound[aria-pressed=false] .bars i:nth-child(even) { transform:scaleY(.65) }
+@keyframes beats { from {transform:scaleY(.23)} to {transform:scaleY(1)} }
+.stage { position:relative; min-height:100svh; overflow:clip; display:grid }
+.scene { --turn:0; --reveal:0; position:fixed; inset:0; pointer-events:none; overflow:hidden }
+.portrait {
+  position:absolute; aspect-ratio:1199/675; height:min(96%,62vw); left:72%; top:52%; translate:-50% -50%;
+  pointer-events:none; transition:transform 1.15s var(--ease),opacity .8s;
+  animation:develop .85s var(--ease) both;
+  mask-image:radial-gradient(ellipse 37% 64% at 53% 51%,black 39%,#000b 64%,transparent 100%),
+    linear-gradient(transparent,#000 12% 72%,transparent);
+  mask-composite:intersect;
+  container-type:size;
+}
+.portrait::after {
+  content:""; position:absolute; left:50%; top:51%; z-index:2;
+  height:85%; aspect-ratio:1; translate:calc(-50% + var(--px,0px)) calc(-50% + var(--py,0px));
+  background:url("assets/halo.svg?v=17") center/contain no-repeat;
+  opacity:.86;
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Мягкая граница проходит вдоль двух дуг только при загрузке. */
+  .portrait::after {
+    mask-image:linear-gradient(black 44%,transparent 56%);
+    mask-size:100% 230%;
+    mask-repeat:no-repeat;
+    animation:trace-halo 1.25s var(--ease);
+  }
+}
+@keyframes trace-halo { from { mask-position:0 100% } to { mask-position:0 0 } }
+@keyframes develop {
+  from { opacity:.6; filter:brightness(.62) }
+  to { filter:brightness(1) }
+}
+.hero-art,.front-art,.turn-art {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; filter:none
+}
+.hero-art { transform:scaleX(-1) }
+.front-art { opacity:var(--reveal) }
+.turn-art { visibility:hidden }
+.turn-art { filter:none }
+.rendered .turn-art { visibility:visible }
+.rendered :is(.hero-art,.front-art) { visibility:hidden }
+.scene::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#090909ef,#090909e6 45%,#090909df 54%,transparent 66%);
+  opacity:calc(.42 + .58 * var(--turn));
+}
+.entered .scene::after { opacity:1 }
+.ring-art { opacity:.79; position:absolute; inset:0; width:100%; height:100%; z-index:1 }
+@media (prefers-reduced-motion:no-preference) {
+  .entered .portrait {
+    rotate:calc(7deg * (1 - var(--turn)));
+    scale:calc(1 + .07 * var(--turn));
+    translate:calc(-50% - 1vw * var(--turn)) -50%;
+  }
+}
+.welcome,.page { position:relative; width:100%; display:grid; align-items:center; padding:var(--head) var(--edge) var(--foot) var(--inset); text-align:left }
+.welcome:active { transform:none }
+.welcome:focus-visible { outline:0 }
+.welcome:focus-visible .enter { outline:2px solid white; outline-offset:6px }
+.intro-copy { display:flex; width:fit-content; flex-direction:column; align-items:flex-start; padding-bottom:1.5svh }
+.ornament,.filigree { display:flex; align-items:center; color:#e7e7e7; filter:drop-shadow(0 0 7px #fff4) }
+.ornament svg { width:90px; height:auto }
+.ornament::after,.filigree::before { content:""; width:clamp(80px,12vw,180px); height:1px; background:linear-gradient(90deg,#fffb,transparent) }
+.filigree::before { transform:rotate(180deg) }
+.filigree span { font:24px Georgia }
+.hello { display:flex; font:500 min(12.4vw,21svh)/1.05 var(--display); letter-spacing:-.04em; margin:.05em 0 .21em -.035em; text-shadow:0 3px 25px #0008 }
+.hello span { animation:rise .48s var(--ease) calc(var(--i)*26ms) both }
+.signature { display:flex; align-items:center; gap:var(--gap); animation:rise .55s .1s var(--ease) both }
+.signature .avatar { width:clamp(34px,3.2vw,58px); box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line) }
+.handle { font:600 clamp(16px,1.36vw,23px)/1.4 var(--body); color:#e0e0e0; letter-spacing:.035em }
+.enter { display:flex; align-items:center; gap:26px; border-radius:var(--pill); background:white; color:black; border:1px solid var(--white); padding:6px 6px 6px 30px; margin-top:clamp(34px,6.5svh,86px); font-size:13px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; transition:transform .25s var(--ease); animation:rise .45s var(--ease) backwards }
+.enter svg { width:44px; height:44px; border-radius:50%; padding:10px; stroke-width:2.3; background:white; color:black; transition:transform .38s var(--ease) }
+/* Белый текст инвертируется только там, где под ним проходит заливка. */
+.enter,.links a:first-child { position:relative; isolation:isolate; overflow:hidden }
+.enter::before,.links a:first-child::before {
+  content:""; position:absolute; inset:0; background:black; pointer-events:none;
+  transform:scaleX(var(--fill,0)); transform-origin:right;
+  transition:transform .42s var(--ease);
+}
+.enter > span,.links a:first-child > * { color:white }
+.enter > *,.links a:first-child > * { mix-blend-mode:difference }
+.welcome:focus-visible .enter,.enter:active,.links a:first-child:is(:focus-visible,:active) { --fill:1 }
+.welcome:active .enter { transform:scale(.98) }
+@media (hover:hover) and (pointer:fine) {
+  .enter:hover,.links a:first-child:hover { --fill:1 }
+  .sound:hover { color:white }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .enter svg { transform:rotate(calc(-22deg * var(--fill,0))) }
+}
+@media (forced-colors:active) {
+  .enter > *,.links a:first-child > * { mix-blend-mode:normal }
+  .enter::before,.links a:first-child::before { display:none }
+}
+.filigree,.more,footer { position:absolute; bottom:0; height:var(--foot); display:flex; align-items:center }
+.filigree { right:var(--edge); pointer-events:none; animation:appear .8s .55s both }
+.entered .filigree { display:none }
+.entered .portrait { transform:translateX(1.5%) scale(.91) }
+@keyframes appear { from {opacity:0} }
+@keyframes rise { from {opacity:.78; transform:translateY(12px)} }
+
+
+/* Профиль */
+.profile-card { width:min(41vw,590px); min-width:0 }
+.details > :not(.identity),.username { animation:rise .48s var(--ease) both }
+.identity,.socials,.discord-card,.track-info,.volume,.timeline,.transport,.bio { display:flex; align-items:center; gap:var(--gap) }
+.identity button { border-radius:var(--round); outline-offset:9px }
+.avatar { width:clamp(54px,5.4vw,90px); aspect-ratio:1; border-radius:var(--round); border:1px solid #fff8; transition:transform .5s var(--ease); box-shadow:0 0 0 5px #101010,0 0 0 6px var(--line) }
+@media (hover:hover) and (pointer:fine) { .avatar:hover { transform:scale(1.06) } }
+.username { font:400 min(4.4vw,68px)/1.15 var(--brand); margin-left:var(--small); color:transparent; background:linear-gradient(110deg,#eee 0 38%,#bbb 43%,white 50%,#ccc 57%,#eee 62%) 0 / 300% 100% no-repeat; background-clip:text; animation:rise .7s var(--ease) both,shine 6s infinite linear }
+@keyframes shine { 0%,76% {background-position:0} 100% {background-position:100%} }
+.about { text-wrap:pretty; font-size:clamp(16px,1.12vw,19px); line-height:1.65; color:var(--silver); margin:24px 0 13px; max-width:31em }
+.bio { color:var(--silver); font-size:20px }
+.bio::after { content:""; height:1px; background:linear-gradient(90deg,#fff6,transparent); flex:1 }
+.socials { gap:var(--room); margin:6px 0 22px }
+.socials a,.links a { display:inline-flex; align-items:center; min-height:44px; gap:10px; color:var(--silver); font-weight:600 }
+/* Одна линия на ссылку, без изменения размеров при наведении. */
+.socials a span,.links a:not(:first-child),.sound-label { position:relative }
+.socials a span::after,.links a:not(:first-child)::after,.sound-label::after {
+  content:""; position:absolute; inset:auto 0 -4px; height:1px; background:currentColor;
+  transform-origin:left; transform:scaleX(var(--line-length,0));
+  transition:transform .32s var(--ease); pointer-events:none;
+}
+.links a:not(:first-child)::after { bottom:0 }
+:is(.sound,.socials a,.links a):is(:focus-visible,:active) { --line-length:1; color:white }
+@media (hover:hover) and (pointer:fine) {
+  :is(.sound,.socials a,.links a):hover { --line-length:1; color:white }
+}
+.arrow { width:15px; margin-left:4px }
+@media (prefers-reduced-motion:no-preference) {
+  .socials .arrow { translate:calc(2px * var(--line-length,0)) calc(-2px * var(--line-length,0)); transition:translate .32s var(--ease) }
+}
+.presence { min-height:38px; padding-top:var(--gap) }
+.discord-card { font-size:13px }
+.discord-avatar { position:relative }
+.status-dot { position:absolute; right:-5px; bottom:0; background:#777; width:10px; height:10px; border-radius:var(--round); border:1px solid var(--white) }
+.online { background:white; box-shadow:var(--glow) }
+.idle { background:linear-gradient(90deg,white 50%,#111 50%) }
+.dnd { background:linear-gradient(#eee 35%,#111 35% 65%,#eee 65%) }
+#discord-status { margin-left:var(--small); color:var(--muted) }
+.more { left:var(--inset); bottom:calc((var(--foot) - 46px)/2); height:46px; gap:18px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.14em }
+.more span { display:grid; place-items:center; width:34px; height:34px; border:1px solid #fff5; border-radius:50%; font:21px/1 var(--display); transition:background .3s,color .3s }
+.more:is(:active,:focus-visible) span { background:white; color:#111 }
+@media (hover:hover) and (pointer:fine) {
+  .more:hover span { background:white; color:#111 }
+}
+footer { right:var(--edge); text-transform:uppercase; font-size:10px; color:var(--muted); letter-spacing:.18em; gap:var(--small) }
+footer span { color:var(--white) }
+
+/* Аудио */
+.music-player {
+  position:relative; container-type:inline-size;
+  padding:clamp(15px,1.5vw,24px) clamp(16px,1.6vw,26px) 12px;
+  border:1px solid #fff3; border-radius:16px;
+  background:linear-gradient(115deg,#232323e8,#101010f5 62%,#191919ed);
+  box-shadow:inset 0 1px #fff1,0 12px 40px #0003;
+  transition:border-color .3s;
+}
+.music-player:is(:focus-within,.playing) { border-color:#fff7 }
+.music-player.playing .play-button { box-shadow:0 0 0 4px #ffffff21 }
+.track-info { position:relative; gap:12px }
+.cover { order:-2; width:68px; height:68px; object-fit:cover; border-radius:9px; opacity:.92 }
+.playing .cover { animation:float 5s ease-in-out infinite alternate; opacity:1 }
+@keyframes float { to {translate:0 -3px} }
+.track-copy { margin-right:auto; min-width:0; overflow-wrap:anywhere }
+#track-title { font:600 27px/1.08 var(--display) }
+#track-version { display:block; text-wrap:balance; font-size:12px; color:var(--silver); margin:3px 0 }
+
+.cover { flex:none }
+.transport { gap:var(--small); font-size:12px; color:var(--silver) }
+.transport .bars { height:12px; gap:2px }
+.track-info button,.up { display:grid; place-items:center; width:44px; flex-shrink:0; height:44px; border-radius:var(--round); border:1px solid var(--line) }
+.play-button,.up:hover { color:var(--base); background:var(--white) }
+@media (hover:hover) and (pointer:fine) { .track-info button:hover { transform:scale(1.05); border-color:var(--white); box-shadow:var(--glow) } }
+.track-info button:active { transform:scale(.94) }
+#volume-toggle.muted { color:var(--muted) }
+#volume-toggle[aria-expanded="true"] svg { display:none }
+#volume-toggle[aria-expanded="true"]::before { content:""; width:16px; height:16px; background:linear-gradient(45deg,transparent 46%,var(--white) 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--white) 47% 53%,transparent 54%) }
+.loading .play-button svg { visibility:hidden }
+.loading .play-button::before { position:absolute; content:""; width:18px; height:18px; border:2px solid; border-top-color:transparent; border-radius:var(--round); animation:spin .9s infinite linear }
+@keyframes spin { to {transform:rotate(1turn)} }
+#audio-error { color:var(--silver) }
+.lyric-line { min-height:2.75em; position:relative; display:grid; align-items:center; grid-template-columns:minmax(0,1fr); text-align:center; text-wrap:balance; font-size:14px; line-height:1.35; margin-top:10px }
+.lyric-phrase { grid-area:1/1; visibility:hidden; opacity:0; pointer-events:none; color:var(--muted) }
+.lyric-phrase > span { position:relative; --light:0; color:rgb(calc(169 + 86 * var(--light)) calc(169 + 86 * var(--light)) calc(169 + 86 * var(--light))); text-shadow:0 0 10px rgb(255 255 255 / var(--light)) }
+.lyric-phrase > span::after { content:""; position:absolute; inset:auto auto -2px 0; height:1px; width:50%; background:linear-gradient(90deg,transparent,white,transparent); transform:translateX(var(--sung,0%)); opacity:var(--light) }
+.timeline,.volume { font:12px var(--mono); color:var(--silver) }
+.volume-control { flex:none }
+.volume {
+  position:absolute; z-index:4; right:0; bottom:calc(100% + 8px);
+  width:min(100%,270px); padding:6px 14px 6px 4px; gap:var(--small);
+  border-radius:12px; border:1px solid #fff5; background:#141414; box-shadow:0 6px 24px #000b;
+  animation:open-volume .22s var(--ease);
+}
+@container (width < 398px) {
+  .track-info { display:grid; grid-template-columns:minmax(0,1fr) 44px 44px; gap:10px }
+  .track-copy { grid-area:1/1/2/4; margin-left:76px; min-height:62px; display:flex; flex-direction:column; justify-content:center }
+  .cover { grid-area:1/1; width:62px; height:62px }
+  .transport { position:absolute; left:0; bottom:12px }
+  .play-button { grid-area:2/2 }
+  .volume-control { grid-area:2/3 }
+  #track-title { font-size:25px }
+  #track-version { margin-bottom:0; line-height:1.45 }
+}
+@keyframes open-volume { from { opacity:0; transform:translateX(6px) } }
+#mute { border:none; box-shadow:none; color:var(--silver) }
+#mute:hover { color:var(--white) }
+#mute svg { width:19px; height:19px }
+.volume output { text-align:right; width:4ch }
+.wave,#volume { flex:1; min-width:0; position:relative }
+.wave:has(:focus-visible) { outline:2px solid white; outline-offset:2px }
+.preview { position:absolute; bottom:90%; translate:-50% 0; border-radius:4px; padding:4px 8px; background:white; color:var(--base); pointer-events:none; z-index:2 }
+.preview:empty { display:none }
+input[type=range] { display:block; appearance:none; width:100%; height:44px; touch-action:pan-y }
+#seek { background:linear-gradient(90deg,white var(--played,0%),#ffffff78 var(--played,0%)); mask:var(--wave) center / 100% 22px no-repeat; transition:mask-size .25s }
+#seek:hover { mask-size:100% 26px }
+#seek::-webkit-slider-thumb { appearance:none; width:1px; background:none }
+#seek::-moz-range-thumb { width:1px; border:0; background:none }
+.ice-rail,.ice-cursor { position:absolute; inset:0; pointer-events:none }
+.ice-cursor { top:4px; bottom:4px; left:var(--played,0%); right:auto; border-left:2px solid white; filter:drop-shadow(0 0 4px #fff8) }
+.ice-cursor::after { content:""; position:absolute; top:0; left:-4px; width:6px; height:6px; background:white; rotate:45deg }
+#volume {
+  --star:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  height:44px; outline-offset:1px; touch-action:none;
+  background:linear-gradient(90deg,var(--white) var(--level),#ffffff88 var(--level)) center/calc(100% - 16px) 1px no-repeat,
+    repeating-linear-gradient(90deg,#ffffff4d 0 1px,transparent 1px 10%) center/calc(100% - 16px) 7px no-repeat;
+}
+#volume::-webkit-slider-thumb { appearance:none; width:16px; height:16px; background:var(--white); clip-path:var(--star) }
+#volume::-moz-range-thumb { border:0; width:16px; height:16px; background:var(--white); clip-path:var(--star) }
+
+:root {   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 304 36' preserveAspectRatio='none'%3E%3Cpath stroke='black' stroke-width='2.3' stroke-linecap='round' d='M2 10v16M6 7v22M10 6v24M14 7v22M18 9v18M22 11v14M26 8v20M30 4v28M34 7v22M38 6v24M42 5v26M46 6v24M50 6v24M54 6v24M58 5v26M62 4v28M66 7v22M70 4v28M74 6v24M78 3v30M82 3v30M86 1v34M90 5v26M94 4v28M98 5v26M102 3v30M106 5v26M110 5v26M114 4v28M118 8v20M122 6v24M126 7v22M130 6v24M134 3v30M138 3v30M142 4v28M146 3v30M150 5v26M154 4v28M158 5v26M162 3v30M166 6v24M170 7v22M174 6v24M178 10v16M182 9v18M186 8v20M190 5v26M194 5v26M198 6v24M202 5v26M206 6v24M210 5v26M214 4v28M218 7v22M222 4v28M226 6v24M230 4v28M234 3v30M238 2v32M242 6v24M246 2v32M250 2v32M254 3v30M258 5v26M262 6v24M266 7v22M270 8v20M274 11v14M278 9v18M282 9v18M286 11v14M290 7v22M294 8v20M298 12v12M302 16v4'/%3E%3C/svg%3E");
+ }
+</style>
+
+  <style>body:not(.entered) :is(.projects,.end) { display:none }
+.projects { position:relative; min-height:calc(100svh - var(--foot) - var(--gap)); padding:clamp(30px,6svh,90px) var(--inset) 0; isolation:isolate; overflow:clip }
+.divider,.project { max-width:min(44vw,720px) }
+.divider { display:flex; gap:18px; align-items:center; font:650 12px var(--body); letter-spacing:.23em; text-transform:uppercase; color:#ddd; transition:opacity .4s,transform .5s var(--ease) }
+.divider span { font:26px Georgia; color:white; text-shadow:var(--glow) }
+.divider::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,#fff7,transparent) }
+.project {
+  display:grid; grid-template-columns:clamp(52px,5.2vw,84px) minmax(0,1fr);
+  gap:clamp(14px,1.9svh,22px) clamp(14px,1.5vw,26px); align-items:center;
+  padding:clamp(30px,4.8svh,64px) 0; border-bottom:1px solid var(--line);
+  transition:opacity .4s,transform .55s var(--ease),border-color .35s;
+}
+.project .body { display:contents }
+.project :is(p,.links) { grid-column:1/-1 }
+.project:focus-within { border-color:#ffffff70 }
+.project h3 { font:500 clamp(46px,6.2vw,100px)/1.04 var(--display); letter-spacing:-.042em }
+.project p { color:#dfdfdf; font-size:clamp(15px,1.08vw,18px); line-height:1.68; text-wrap:pretty }
+.project .lead {
+  margin:6px 0 3px; color:#fff; font:500 clamp(23px,2.1vw,34px)/1.22 var(--display);
+  text-wrap:balance;
+}
+.project .idea {
+  margin-top:5px; padding-left:18px; border-left:1px solid #fff6;
+  color:#c8c8c8; font-size:clamp(14px,1vw,17px); line-height:1.6;
+}
+.links { display:flex; gap:6px clamp(14px,2vw,36px); flex-wrap:wrap; margin-top:10px; font-size:14px }
+.links svg { width:18px }
+.links a:not(:first-child) { box-shadow:inset 0 -1px #fff4 }
+.links a:first-child { border:1px solid #fff7; padding:0 20px; border-radius:var(--pill); color:white; background:#101010 }
+.links a:first-child::before { background:white; transform-origin:left }
+.project:last-child { row-gap:8px; padding-block:clamp(28px,4svh,48px) }
+.project:last-child h3 { font-size:clamp(30px,2.7vw,48px); color:#e2e2e2 }
+.project:last-child .icon { width:80%; grid-row:1/3; justify-self:center }
+.wip { grid-column:2; display:inline-flex; gap:10px; align-items:center; font-size:13px; color:var(--silver); letter-spacing:.06em }
+.wip::before { content:""; width:7px; height:7px; border:1px solid; rotate:45deg }
+.icon { width:100%; height:auto; aspect-ratio:1; object-fit:contain; filter:brightness(.94); transition:scale .45s var(--ease) }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .project:hover .icon { scale:1.04 }
+}
+.projects:not(.seen) :is(.project,.divider) { opacity:.92; transform:translateY(8px) }
+.end { position:relative; display:grid; place-items:center; height:var(--foot); margin-bottom:var(--gap) }
+.up { font-size:22px }
+@media(max-width:1100px) {
+  :root { --inset:7vw }
+  .profile-card,.project,.divider { width:46vw; max-width:none }
+  .timeline,.volume { gap:10px }
+  .username { font-size:5.2vw }
+  .portrait { height:min(91%,62vw); left:72% }
+}
+@media(max-width:760px), (max-aspect-ratio: 4/5) {
+  :root { --inset:7vw; --head:clamp(64px,10svh,96px); --foot:68px }
+  .mark { width:34px }
+  .sound { font-size:10px; gap:9px; letter-spacing:.12em }
+  .entered .portrait::after { opacity:.5 }
+  .portrait {
+    height:min(66svh,112vw); top:max(calc(var(--head) - 24px),min(13svh,54svh - 83vw)); left:50%; translate:-50% 0;
+    mask-image:radial-gradient(ellipse 36% 60% at 50% 50%,black 50%,transparent 100%),
+      linear-gradient(transparent,#000 12% 54%,transparent 95%);
+  }
+  .welcome { align-items:end; justify-items:center; padding:min(45svh,108vw) 0 clamp(28px,9svh,100px) }
+  .intro-copy { align-items:center; padding:0 }
+  .hello { font-size:min(24vw,15svh); margin:.04em 0 .23em }
+  .handle { font-size:clamp(16px,3vw,20px) }
+  .signature { margin-top:6px; gap:13px }
+  .signature .avatar { width:32px }
+  .ornament svg { width:76px }
+  .ornament::before,.ornament::after { content:""; height:1px; width:56px; background:linear-gradient(90deg,#fff9,transparent) }
+  .ornament::before { rotate:180deg }
+  .filigree { display:none }
+  .enter { margin-top:4.5svh; font-size:12px; padding:5px 5px 5px 25px; gap:23px }
+  .enter svg { width:40px; height:40px }
+  .scene::after { background:linear-gradient(transparent 29%,#090909a8 61%,#090909cc); opacity:1 }
+  .entered .portrait { top:calc(var(--head) - 24px); transform:scale(1.12); translate:-50% calc(10svh * var(--turn)); opacity:.5 }
+  .entered .scene::after { background:linear-gradient(#09090940,#090909c4 45%,#090909aa) }
+  .page { padding:calc(var(--head) + 3svh) var(--inset) var(--foot) }
+  .profile-card,.divider,.project { width:100%; max-width:520px; margin-inline:auto }
+  .project h3 { font-size:clamp(48px,9vw,68px) }
+  .project .lead { font-size:clamp(24px,3.7vw,30px) }
+  .project p:not(.lead,.idea) { font-size:16px }
+  .identity { flex-direction:column; gap:18px }
+  .avatar { width:72px }
+  .username { font-size:clamp(38px,11vw,58px); margin:0 }
+  .about { margin:14px auto 6px; text-align:center; text-wrap:balance; color:var(--white) }
+  .bio { justify-content:center }
+  .bio::before { content:""; height:1px; background:linear-gradient(90deg,transparent,#fff6); flex:1 }
+  .socials { justify-content:space-evenly; gap:6px; margin:4px 0 15px }
+  .more { font-size:12px; gap:10px }
+  footer { font-size:9px }
+}
+@media(max-width:495px) {
+  :root { --inset:5.5vw }
+  .about { font-size:15px }
+  .more { font-size:11px; gap:9px }
+  .project p:not(.lead,.idea) { font-size:15px }
+  .project .lead { margin-top:4px; font-size:clamp(22px,6vw,26px) }
+  .project { grid-template-columns:44px minmax(0,1fr); gap:14px 12px }
+  .project h3 { font-size:clamp(38px,11.9vw,56px) }
+  .project:last-child h3 { font-size:clamp(25px,7vw,32px) }
+  .links { gap:6px; justify-content:space-between; font-size:13px }
+  .links a { gap:5px }
+  .links a:first-child { padding:0 12px }
+  .links svg { width:16px }
+}
+@media(max-width:370px) {
+  .socials a { font-size:14px; gap:7px }
+  .links a:first-child { padding:0 9px }
+}
+@media(max-height:610px) and (max-width:760px) {
+  .welcome { padding:40svh 0 6svh }
+  .page { padding-top:calc(var(--head) + 12px) }
+  .portrait { top:calc(var(--head) - 24px) }
+  .identity { flex-direction:row; justify-content:center; gap:14px }
+  .avatar { width:48px }
+  .username { font-size:36px }
+  .about { margin-top:16px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .projects:not(.seen) :is(.project,.divider) { transform:none; opacity:1 }
+  *,*::before,*::after { animation:none!important; transition:none!important }
+  :is(button,a):active,.welcome:active .enter,.avatar:hover,.track-info button:is(:hover,:active) { transform:none }
+  .lyric-phrase > span::after { display:none }
+}
+</style>
+  <style>/* Оживление сцены. Чтобы отключить, уберите life.css и life.js из index.html. */
+.hero-art,.front-art,.turn-art,.ring-art { translate:var(--px,0px) var(--py,0px) }
+/* Кольцо «дышит», пока играет музыка */
+body:has(.music-player.playing) .ring-art { animation:breathe 3.2s ease-in-out infinite alternate }
+@keyframes breathe { to { filter:brightness(1.14) } }
+</style>
+</head>
+<body>
+  <div class="studio" aria-hidden="true"></div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="mast">
+    <img class="mark" src="assets/mark.svg" alt="" width="46" height="40">
+    <button type="button" class="sound" aria-label="Музыка" aria-pressed="false">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="sound-label">Включить музыку</span>
+    </button>
+  </header>
+  <div class="scene" aria-hidden="true">
+    <div class="portrait">
+      <img class="hero-art" src="assets/crown-tone.jpg" fetchpriority="high" alt="">
+      <img class="front-art" src="assets/crown-front-tone.jpg" alt="">
+      <canvas class="turn-art"></canvas>
+      <canvas class="ring-art"></canvas>
+    </div>
+  </div>
+  <div class="stage">
+    <button class="welcome" type="button">
+      <span class="intro-copy">
+      <span class="ornament" aria-hidden="true"><svg viewBox="0 0 96 28"><path d="M48 0Q50 13 62 14Q50 15 48 28Q46 15 34 14Q46 13 48 0M24 9l4 5-4 5-4-5Zm48 0 4 5-4 5-4-5Z"/><path d="M0 14h96M30 14 48 7 66 14 48 21Z" stroke="currentColor" fill="none" stroke-width=".8"/></svg></span>
+      <span class="hello" aria-label="Привет!"><span style="--i:0">П</span><span style="--i:1">р</span><span style="--i:2">и</span><span style="--i:3">в</span><span style="--i:4">е</span><span style="--i:5">т</span><span style="--i:6">!</span></span>
+      <span class="signature"><img class="avatar" src="assets/avatar.webp" alt=""><span class="handle"></span></span>
+      <span class="enter"><span>Дальше</span><svg viewBox="0 0 46 20" aria-hidden="true"><path d="M0 10h44m-9-8 9 8-9 8"/></svg></span>
+      </span>
+  </button>
+  <main class="page" hidden>
+    <section class="profile-card">
+
+      <div class="details">
+      <div class="identity">
+        <button type="button" data-view="home" aria-label="На главную" title="На главную"><img class="avatar" src="assets/avatar.webp" alt=""></button>
+        <h1 class="username" tabindex="-1"></h1>
+      </div>
+      <p class="about">Разработка идей + воплощение их в реальность. Имею опыт 2+&nbsp;года в разных направлениях разработки.</p>
+      <p class="bio"></p>
+
+      <nav class="socials" aria-label="Социальные сети">
+        <a id="telegram" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/>
+          </svg>
+          <span>Telegram</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+        <a id="discord" aria-label="Discord">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="discord-mark" fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/>
+          </svg>
+          <span>Discord</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </nav>
+
+      <section class="music-player" aria-label="Музыкальный плеер">
+        <div class="track-info">
+          <img class="cover" src="assets/cover.png" alt="Обложка трека">
+          <div class="track-copy">
+            <strong id="track-title"></strong>
+            <span id="track-version"></span>
+            <span class="transport"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="state"></span></span>
+          </div>
+          <button id="play-button" class="play-button" aria-label="Воспроизвести">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4 20 12 7 20Z"/></svg>
+          </button>
+          <div class="volume-control">
+            <button type="button" id="volume-toggle" aria-label="Громкость" aria-expanded="false" aria-controls="volume-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><g id="speaker"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></g></svg>
+            </button>
+            <div class="volume" id="volume-panel" hidden>
+              <button type="button" id="mute" aria-label="Выключить звук">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><use href="#speaker"/></svg>
+              </button>
+              <input id="volume" type="range" min="0" max="100" step="1" value="25" aria-label="Громкость">
+              <output id="volume-value" for="volume">25%</output>
+            </div>
+          </div>
+        </div>
+        <div class="timeline">
+          <span id="elapsed">0:00</span>
+          <div class="wave"><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled aria-label="Перемотка трека"><span class="preview" aria-hidden="true"></span></div>
+          <span id="duration">0:00</span>
+        </div>
+        <audio id="audio" src="assets/track.mp3" preload="metadata" loop></audio>
+        <small id="audio-error" role="status" hidden>Не удалось воспроизвести трек</small>
+      </section>
+
+      <div class="presence"><section class="discord-card" hidden>
+        <div class="discord-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#discord-mark"/></svg><span class="status-dot" id="status-dot"></span></div>
+        <div class="discord-copy">
+          <strong id="discord-name">Discord</strong>
+          <span id="discord-status"></span>
+        </div>
+      </section></div>
+      </div>
+    </section>
+    <a class="more" href="#projects">Мои проекты <span aria-hidden="true">↓</span></a>
+    <footer>made with <span>♥</span></footer>
+    
+  </main>
+    <div class="filigree" aria-hidden="true"><span>✦</span></div>
+  </div>
+  <section class="projects" id="projects" tabindex="-1" aria-labelledby="projects-title">
+    <h2 class="divider" id="projects-title"><span aria-hidden="true">✦</span> Мои проекты</h2>
+    <article class="project">
+      <img class="icon sv" src="assets/sacredvisuals.png" width="192" height="192" alt="">
+      <div class="body">
+        <h3>SacredVisuals</h3>
+        <p class="lead">Визуальный клиент для Minecraft Java&nbsp;1.21.11 на&nbsp;Fabric.</p>
+        <p>Сделан для анархических и гриферских серверов: настраивает мир, интерфейс и эффекты в одном меню.</p>
+        <p class="meta">Таймеры ивентов FunTime и HolyWorld прямо в меню. Конфиги под разные режимы игры. Косметика: плащи, крылья, рюкзаки.</p>
+        <p class="idea">Есть идея для клиента? Предложи её в Discord или Telegram — каждую прочитаю.</p>
+        <div class="links"><a id="sv-site"><svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q4.5 4.5 0 18M12 3q-4.5 4.5 0 18"/></svg><span>Сайт</span></a><a href="https://t.me/sacredvisuals" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/></svg><span>Телеграм</span></a><a href="https://discord.gg/fYEW6whx4d" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/></svg><span>Discord</span></a></div>
+      </div>
+    </article>
+    <article class="project">
+      <img class="icon an" src="assets/anarchy.svg" width="200" height="200" alt="">
+      <div class="body">
+        <h3>Следующий проект</h3>
+        <span class="wip">В разработке</span>
+      </div>
+    </article>
+  </section>
+  <div class="end">
+    <button type="button" class="up" data-view="profile" aria-label="Вернуться к профилю">↑</button>
+  </div>
+  <script src="winter.js?v=17"></script>
+  <script src="script.js?v=16"></script>
+  <script src="projects.js"></script>
+  <script src="masks.js?v=13"></script>
+  <script src="scroll.js?v=13"></script>
+  <script src="life.js?v=17"></script>
+</body>
+</html>
+
+

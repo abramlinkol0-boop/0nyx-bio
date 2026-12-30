@@ -1,16 +1,17 @@
 const $ = selector => document.querySelector(selector);
 const nick = profile.nick.trim().replace(/^@+/, '') || 'nick';
-$('.username').textContent = nick;
-$('.handle').textContent = '@' + nick;
+$('.username').textContent = nick[0].toUpperCase() + nick.slice(1);
+document.querySelectorAll('.handle').forEach(el => el.textContent = '@' + nick);
 
 
 $('.bio').textContent = profile.bio;
 const discordId = profile.discordId.trim() || profile.discord.match(/discord\.com\/users\/(\d+)/)?.[1];
 const hasId = /^\d{17,20}$/.test(discordId);
 for (const key of ['telegram', 'discord']) {
-  const link = $('#' + key);
+
   let url = profile[key].trim();
   if (key === 'discord' && !url && hasId) url = 'https://discord.com/users/' + discordId;
+  const link = $('#' + key);
   if (/^https:\/\//i.test(url)) {
     link.href = url;
     link.target = '_blank';
@@ -20,38 +21,13 @@ for (const key of ['telegram', 'discord']) {
   }
 }
 
-// По часам вычисляем кадр заново даже после заморозки фоновой вкладки.
-function animateTitle() {
-  const letters = typeof Intl.Segmenter === 'function'
-    ? Array.from(new Intl.Segmenter().segment(nick), item => item.segment)
-    : Array.from(nick);
-  const typing = letters.length * 180;
-  const hold = typing + 1600;
-  const cycle = hold + letters.length * 110 + 550;
-  const start = Date.now();
-  let timer;
-  const reduceTitle = matchMedia('(prefers-reduced-motion: reduce)');
-  reduceTitle.addEventListener('change',tick);
-  function tick() {
-    clearTimeout(timer);
-    if (reduceTitle.matches) { document.title = '@' + nick; return; }
-    const t = Math.max(0, Date.now() - start) % cycle;
-    const count = t < typing ? Math.floor(t / 180)
-      : Math.max(0, letters.length - Math.floor(Math.max(0, t - hold) / 110));
-    const title = '@' + letters.slice(0, count).join('');
-    if (document.title !== title) document.title = title;
-    timer = setTimeout(tick, document.hidden ? 250 : 70);
-  }
-  document.addEventListener('visibilitychange', tick);
-  tick();
-}
-animateTitle();
+document.title = $('.username').textContent + ' — портфолио разработчика';
 
-// В «Инее» движение строки и свет рассчитываются по одному времени MP3.
-function setupFrostLyrics(audio) {
+// Синхронизация подсветки с аудио.
+function setupLyrics(audio) {
   if (!profile.lyrics?.length) return;
   const line = document.createElement('div');
-  line.className = 'lyric-line frost-sync';
+  line.className = 'lyric-line';
   line.setAttribute('role', 'group');
   line.setAttribute('aria-label', 'Текст песни');
   $('.timeline').before(line);
@@ -66,8 +42,7 @@ function setupFrostLyrics(audio) {
       const el = document.createElement('span');
       el.className = 'lyric-phrase' + (text.includes('|') ? ' sliced' : '');
       el.setAttribute('aria-hidden', 'true');
-      if (!text) el.textContent = '✦';
-      else text.trim().split(/\s+|\|/).forEach((word, i) => {
+      if (text) text.trim().split(/\s+|\|/).forEach((word, i) => {
         if (i && !word.startsWith('-')) el.append(' ');
         const part = document.createElement('span');
         part.textContent = word;
@@ -180,7 +155,7 @@ function setupFrostLyrics(audio) {
 
 function setupPlayer() {
   const audio = $('#audio');
-  const syncLyrics = setupFrostLyrics(audio);
+  const syncLyrics = setupLyrics(audio);
   const play = $('#play-button');
   const mute = $('#mute');
   const volumeToggle = $('#volume-toggle');
@@ -193,6 +168,7 @@ function setupPlayer() {
     volumeToggle.setAttribute('aria-expanded', String(open));
     volumeToggle.setAttribute('aria-label', open ? 'Закрыть регулятор громкости' : 'Громкость');
     volumeToggle.title = open ? 'Закрыть' : 'Громкость ' + slider.value + '%';
+    $('.track-copy').style.visibility = open ? 'hidden' : '';
     if (open) slider.focus({preventScroll:true});
   }
   volumeToggle.onclick = () => showVolume(volumePanel.hidden);
@@ -208,7 +184,8 @@ function setupPlayer() {
     }
   });
   const error = $('#audio-error');
-  $('#track-title').textContent = profile.trackTitle;
+  $('#track-title').textContent = profile.trackTitle?.trim() || 'Название не указано';
+  $('#track-version').textContent = profile.trackVersion || '';
 
   const seek = $('#seek');
   const wave = $('.wave');
@@ -253,14 +230,7 @@ function setupPlayer() {
     audio.addEventListener(event, followAudio);
   }
   document.addEventListener('visibilitychange', followAudio);
-  if (document.documentElement.dataset.design === 'frost') {
-    const cursor = document.createElement('span');
-    cursor.className = 'ice-cursor';
-    cursor.setAttribute('aria-hidden', 'true');
-    const rail = document.createElement('span');
-    rail.className = 'ice-rail';
-    rail.append(cursor);
-    wave.append(rail);
+  {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function feedback(button) {
       if (reduced.matches) return;
@@ -286,93 +256,77 @@ function setupPlayer() {
   });
   seek.addEventListener('pointerleave', () => { preview.textContent = ''; });
   seek.oninput = () => {
-    audio.currentTime = seek.valueAsNumber;
+    if (!seek.disabled) audio.currentTime = seek.valueAsNumber;
     syncLyrics?.();
     syncTime();
   };
   syncDuration();
 
-  function updatePlay() {
-    $('.music-player').classList.toggle('playing', !audio.paused);
-    $('.state').textContent = audio.paused ? 'На паузе' : 'Сейчас играет';
-    play.setAttribute('aria-label', audio.paused ? 'Воспроизвести' : 'Пауза');
-    $('#play-icon').setAttribute('d', audio.paused ? 'M7 4 20 12 7 20Z' : 'M5 4h5v16H5ZM14 4h5v16h-5Z');
+  const sound = $('.sound');
+  let playing = false;
+  let level = slider.valueAsNumber / 100, lastLevel = level, silent = false, context, gain;
+  function updateSoundButton() {
+    const muted = audio.muted || level === 0;
+    const paused = audio.paused || audio.error;
+    const label = paused ? 'Музыка' : muted ? 'Вкл. звук' : playing ? 'Пауза' : 'Загрузка…';
+    const action = paused ? 'Включить музыку' : muted ? 'Включить звук' : playing ? 'Пауза' : 'Отменить запуск';
+    sound.classList.toggle('audible', !paused && playing && !muted);
+    sound.querySelector('.sound-label').textContent = label;
+    sound.title = action;
+    sound.setAttribute('aria-label', action);
   }
-  async function start() {
+  function updatePlay() {
+    const active = playing && !audio.paused && !audio.error;
+    const pending = !active && !audio.paused && !audio.error;
+    $('.music-player').classList.toggle('playing', active);
+    $('.music-player').classList.toggle('loading', pending);
+    updateSoundButton();
+    play.setAttribute('aria-label', active ? 'Пауза' : pending ? 'Отменить запуск' : 'Воспроизвести');
+    $('#play-icon').setAttribute('d', active ? 'M5 4h5v16H5ZM14 4h5v16h-5Z' : 'M7 4 20 12 7 20Z');
+  }
+  for (const event of ['play', 'waiting', 'playing', 'pause', 'ended', 'error']) {
+    audio.addEventListener(event, () => {
+      playing = event === 'playing';
+      if (event === 'error') error.hidden = false;
+      updatePlay();
+    });
+  }
+
+  async function togglePlayback() {
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
     error.hidden = true;
     try {
+      connectGain();
       await audio.play();
     } catch (reason) {
-      if (reason.name !== 'AbortError') {
-        error.hidden = false;
-      }
+      if (reason.name === 'AbortError') return;
+      error.hidden = false;
       updatePlay();
     }
   }
-  play.onclick = () => audio.paused ? start() : audio.pause();
-  const welcome = $('.welcome');
-  const page = $('.page');
-  const sound = $('.sound');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  function navigate(view) {
-    const home = view === 'home';
-    const from = page.hidden && view === 'profile' && !reduced.matches
-      ? $('.signature .avatar').getBoundingClientRect() : null;
-    if (home) audio.pause();
-    else if (page.hidden) {
-      connectGain();
-      start();
-    }
-    welcome.hidden = !home;
-    page.hidden = home;
-    document.body.classList.toggle('entered',!home);
-    if (from) {
-      const avatar = $('.identity .avatar');
-      const to = avatar.getBoundingClientRect();
-      const dx = from.left - to.left + (from.width - to.width) / 2;
-      const dy = from.top - to.top + (from.height - to.height) / 2;
-      avatar.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` },
-        { transform: 'none' }
-      ], { duration: 860, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
-    $('.stage').scrollIntoView({behavior: reduced.matches || home ? 'instant' : 'smooth'});
-    (home ? welcome : $('.username')).focus({preventScroll:true});
-    if (location.hash === '#projects') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-  }
-  document.querySelectorAll('[data-view]').forEach(button => {
-    button.onclick = () => navigate(button.dataset.view);
-  });
-  welcome.onclick = () => navigate('profile');
+  play.onclick = togglePlayback;
+  sound.onclick = () => {
+    const muted = audio.muted || level === 0;
+    if (muted) mute.click();
+    if (audio.paused || !muted) togglePlayback();
+  };
 
-  for (const event of ['waiting','playing','pause','error','canplay']) {
-    audio.addEventListener(event, () => {
-      $('.music-player').classList.toggle('loading',event === 'waiting' && !audio.paused);
-      if (event === 'error') error.hidden = false;
-    });
-  }
-  audio.onplay = audio.onpause = audio.onended = updatePlay;
-  updatePlay();
-
-  // Громкость: при каждом входе 50%.
-  let level = 0.5, lastLevel = level, silent = false, context, gain;
   audio.volume = level;
   // iPhone и iPad игнорируют audio.volume, там громкость задаётся через Web Audio.
   const needsGain = audio.volume !== level;
+  updatePlay();
   function applyVolume() {
     const off = audio.muted || level === 0;
     audio.volume = level;
     if (gain) gain.gain.value = audio.muted ? 0 : level;
     slider.value = off ? 0 : Math.round(level * 100);
-    slider.style.setProperty('--level', slider.value + '%');
     slider.setAttribute('aria-valuetext', slider.value + '%');
     $('#volume-value').textContent = slider.value + '%';
     if (volumePanel.hidden) volumeToggle.title = 'Громкость ' + slider.value + '%';
-    volumeToggle.classList.toggle('muted', off);
-    sound.setAttribute('aria-pressed',String(!off));
-    sound.querySelector('.sound-label').textContent = off ? 'Звук выкл.' : 'Звук вкл.';
+    updateSoundButton();
     mute.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
     mute.title = mute.getAttribute('aria-label');
     $('#waves').setAttribute('d', off ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12');
@@ -391,11 +345,8 @@ function setupPlayer() {
       context.createMediaElementSource(audio).connect(gain).connect(context.destination);
       applyVolume();
     }
-    if (context.state !== 'running') context.resume();
+    if (context.state !== 'running') context.resume().catch(() => audio.pause());
   }
-  audio.addEventListener('play', connectGain);
-  sound.onclick = () => mute.click();
-  play.addEventListener('click', connectGain);
   slider.oninput = () => {
     level = slider.valueAsNumber / 100;
     if (level) lastLevel = level;
@@ -413,12 +364,16 @@ function setupPlayer() {
   };
   audio.onvolumechange = () => { if (!needsGain) level = audio.volume; applyVolume(); };
   applyVolume();
+
 }
 setupPlayer();
 
 function setupPresence(id) {
-  const card = $('.discord-card');
-  const labels = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
+  const card = $('#discord-status');
+  const labels = { online: 'В сети', idle: 'Неактивен', dnd: 'Не беспокоить', offline: 'Не в сети' };
+  const key = 'discord:last-confirmed:' + id;
+  let lastConfirmed = 0;
+  try { lastConfirmed = Number(localStorage.getItem(key)); } catch { /* Локальное хранилище отключено. */ }
   let delay = 3000;
   let retry;
   let fallback;
@@ -429,9 +384,21 @@ function setupPresence(id) {
   function show(user) {
     const status = user?.discord_status;
     if (!Object.hasOwn(labels, status)) return false;
-    $('#discord-name').textContent = user.discord_user?.global_name || user.discord_user?.username || 'Discord';
-    $('#discord-status').textContent = labels[status];
-    $('#status-dot').className = 'status-dot ' + status;
+    // Храним одно время подтверждённого статуса. Lanyard не сообщает время выхода.
+    if (status !== 'offline') {
+      lastConfirmed = Date.now();
+      try { localStorage.setItem(key, String(lastConfirmed)); } catch { /* Только на время просмотра. */ }
+    }
+    card.dataset.status = status;
+    card.textContent = labels[status];
+    card.removeAttribute('title');
+    if (status === 'offline' && lastConfirmed > 0 && lastConfirmed <= Date.now()) {
+      const when = new Date(lastConfirmed);
+      const date = when.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'2-digit' });
+      const time = when.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+      card.textContent = 'Был в сети ' + date + ' в ' + time;
+      card.title = 'Последнее подтверждение в этом браузере. Реальное время выхода может быть позже.';
+    }
     card.hidden = false;
     return true;
   }
@@ -444,7 +411,15 @@ function setupPresence(id) {
       const response = await fetch('https://api.lanyard.rest/v1/users/' + id, {
         signal: controller.signal, cache: 'no-store'
       });
-      const data = response.ok && await response.json();
+      const data = await response.json();
+      if (controller !== fallback) return;
+      if (response.status === 404 && data?.error?.code === 'user_not_monitored') {
+        // Профиль не отслеживается. Ссылки доступны и без статуса.
+        card.hidden = true;
+        clearTimeout(retry);
+        disconnect();
+        return;
+      }
       if (controller === fallback && !show(data?.data)) card.hidden = true;
     } catch {
       if (controller === fallback) card.hidden = true;
@@ -463,6 +438,7 @@ function setupPresence(id) {
     }
   }
   function recover() {
+    card.hidden = true;
     disconnect();
     poll();
     clearTimeout(retry);
@@ -496,6 +472,7 @@ function setupPresence(id) {
     };
   }
   window.addEventListener('pagehide', () => {
+    card.hidden = true;
     disconnect();
     clearTimeout(retry);
     fallback?.abort();
@@ -507,8 +484,3 @@ function setupPresence(id) {
   connect();
 }
 if (hasId) setupPresence(discordId);
-
-
-
-
-

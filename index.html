@@ -1,154 +1,130 @@
 <!doctype html>
-<html lang="ru" data-design="frost">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101010">
-  <title>@proslavl3n</title>
+  <meta name="theme-color" content="#000000">
+  <title>Proslavl3n — портфолио разработчика</title>
   <meta name="description" content="proslavl3n: разработка идей и воплощение их в реальность. Проекты и контакты.">
   <meta property="og:title" content="@proslavl3n">
   <meta property="og:description" content="Разработка идей и воплощение их в реальность.">
   <link rel="icon" href="assets/mark.svg">
-  <link rel="preload" href="assets/crown-tone.jpg" as="image" fetchpriority="high">
-  <!-- Публичные настройки профиля -->
-  <script src="config.js"></script>
-  <link rel="stylesheet" href="style.css?v=11">
-
-  <link rel="stylesheet" href="projects.css?v=12">
-  <link rel="stylesheet" href="life.css?v=11">
+  <link rel="preload" href="assets/angel-clean.png" as="image" fetchpriority="high">
+  <script src="config.js?v=13"></script>
+  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="projects.css?v=46">
+  <link rel="stylesheet" href="life.css?v=47">
 </head>
 <body>
-  <div class="studio" aria-hidden="true"></div>
-  <canvas id="snow" aria-hidden="true"></canvas>
   <header class="mast">
-    <button type="button" class="sound" aria-label="Звук" aria-pressed="true">
+    <nav aria-label="Навигация" class="nav">
+      <a href="#home" aria-current="location">Главная</a>
+      <a href="#profile">Обо мне</a>
+      <a href="#projects">Проекты</a>
+    </nav>
+    <button type="button" class="sound" aria-label="Включить музыку">
       <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="sound-label">Звук вкл.</span>
+      <span class="sound-label">Музыка</span>
     </button>
   </header>
-  <div class="scene" aria-hidden="true">
-    <div class="portrait">
-      <img class="hero-art" src="assets/crown-tone.jpg" fetchpriority="high" alt="">
-      <img class="front-art" src="assets/crown-front-tone.jpg" alt="">
-      <canvas class="turn-art"></canvas>
-      <canvas class="ring-art"></canvas>
-    </div>
-  </div>
-  <div class="stage">
-    <button class="welcome" type="button">
-      <span class="intro-copy">
-      <span class="ornament" aria-hidden="true">✦</span>
-      <span class="hello" aria-label="Привет!"><span style="--i:0">П</span><span style="--i:1">р</span><span style="--i:2">и</span><span style="--i:3">в</span><span style="--i:4">е</span><span style="--i:5">т</span><span style="--i:6">!</span></span>
-      <span class="signature"><img class="avatar" src="assets/avatar.webp" alt=""><span class="handle"></span></span>
-      <span class="enter">Дальше<svg viewBox="0 0 46 20" aria-hidden="true"><path d="M0 10h44m-9-8 9 8-9 8"/></svg></span>
-      </span>
-  </button>
-  <main class="page" hidden>
-    <section class="profile-card">
-
-      <div class="details">
-      <div class="identity">
-        <button type="button" data-view="home" aria-label="На главную" title="На главную"><img class="avatar" src="assets/avatar.webp" alt=""></button>
-        <h1 class="username" tabindex="-1"></h1>
+  <main>
+    <section id="home" aria-labelledby="hero-title">
+      <div class="portrait" aria-hidden="true"></div>
+      <div class="intro">
+        <div class="byline">
+          <span class="edition">Портфолио разработчика</span>
+          <h1 id="hero-title"><span class="username">Proslavl3n</span><i class="spark" aria-hidden="true"></i></h1>
+        </div>
       </div>
-      <p class="about">Разработка идей + воплощение их в реальность. Имею опыт 2+ года в разных направлениях разработки.</p>
-      <p class="bio"></p>
-
-      <nav class="socials" aria-label="Социальные сети">
-        <a id="telegram" aria-label="Telegram">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/>
-          </svg>
-          <span>Telegram</span>
-          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-        </a>
-        <a id="discord" aria-label="Discord">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path id="discord-mark" fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/>
-          </svg>
-          <span>Discord</span>
-          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-        </a>
-      </nav>
-
-      <section class="music-player" aria-label="Музыкальный плеер">
-        <div class="track-info">
-          <img class="cover" src="assets/cover.png" alt="Обложка трека">
-          <div class="track-copy">
-            <strong id="track-title"></strong>
-            <span class="transport"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="state"></span></span>
+      <a class="scroll" href="#profile" aria-label="Перейти к профилю"><svg class="stroke" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 1v37M4 29l8 9 8-9"/></svg></a>
+    </section>
+    <section id="profile" class="chapter" aria-labelledby="about-title">
+      <div class="wrap">
+        <div class="identity">
+          <div class="profile-scene" aria-hidden="true"></div>
+          <div class="details">
+            <h2 id="about-title">Обо мне</h2>
+            <div class="author"><img class="avatar" src="assets/avatar.webp" alt="" width="44" height="44"><span class="handle">@proslavl3n</span></div>
+            <p>Больше двух лет занимаюсь разработкой. Один из моих проектов — SacredVisuals, визуальный клиент для Minecraft.</p>
+            <nav class="contacts" aria-label="Социальные сети">
+              <a id="telegram">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/>
+                </svg>
+                <span>Telegram</span>
+                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+              <a id="discord">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/>
+                </svg>
+                <span>Discord</span>
+                <small id="discord-status" hidden></small>
+                <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+            </nav>
+            <section class="music-player" aria-label="Музыкальный плеер">
+              <div class="track-info">
+                <div class="track-copy">
+                  <strong id="track-title"></strong>
+                  <span id="track-version"></span>
+                </div>
+                <button id="play-button" class="play-button" aria-label="Воспроизвести">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4 20 12 7 20Z"/></svg>
+                </button>
+                <div class="volume-control">
+                  <button type="button" id="volume-toggle" aria-label="Громкость" aria-expanded="false" aria-controls="volume-panel">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><g id="speaker"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></g></svg>
+                  </button>
+                  <div class="volume" id="volume-panel" hidden>
+                    <button type="button" id="mute" aria-label="Выключить звук">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><use href="#speaker"/></svg>
+                    </button>
+                    <input id="volume" type="range" min="0" max="100" step="1" value="25" aria-label="Громкость">
+                    <output id="volume-value" for="volume">25%</output>
+                  </div>
+                </div>
+              </div>
+              <div class="timeline">
+                <span id="elapsed">0:00</span>
+                <div class="wave"><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled aria-label="Перемотка трека"><span class="preview" aria-hidden="true"></span></div>
+                <span id="duration">0:00</span>
+              </div>
+              <audio id="audio" src="assets/track.mp3" preload="metadata" loop></audio>
+              <small id="audio-error" role="status" hidden>Не удалось воспроизвести трек</small>
+            </section>
           </div>
-          <button id="play-button" class="play-button" aria-label="Воспроизвести">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4 20 12 7 20Z"/></svg>
-          </button>
-          <div class="volume-control">
-            <button type="button" id="volume-toggle" aria-label="Громкость" aria-expanded="false" aria-controls="volume-panel">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><g id="speaker"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></g></svg>
-            </button>
-            <div class="volume" id="volume-panel" hidden>
-              <button type="button" id="mute" aria-label="Выключить звук">
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><use href="#speaker"/></svg>
-              </button>
-              <input id="volume" type="range" min="0" max="100" step="1" value="50" aria-label="Громкость">
-              <output id="volume-value" for="volume">50%</output>
-            </div>
-          </div>
         </div>
-        <div class="timeline">
-          <span id="elapsed">0:00</span>
-          <div class="wave"><input id="seek" type="range" min="0" max="1" step="any" value="0" disabled aria-label="Перемотка трека"><span class="preview" aria-hidden="true"></span></div>
-          <span id="duration">0:00</span>
-        </div>
-        <audio id="audio" src="assets/track.mp3" preload="metadata" loop></audio>
-        <small id="audio-error" role="status" hidden>Не удалось воспроизвести трек</small>
-      </section>
-
-      <section class="discord-card" hidden>
-        <div class="discord-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#discord-mark"/></svg><span class="status-dot" id="status-dot"></span></div>
-        <div class="discord-copy">
-          <strong id="discord-name">Discord</strong>
-          <span id="discord-status"></span>
-        </div>
-      </section>
       </div>
     </section>
-    <a class="more" href="#projects">Мои проекты ↓</a>
-    <footer>made with <span>♥</span></footer>
-    
+    <section class="chapter projects" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <article class="project">
+          <div class="sigil" aria-hidden="true"><img class="icon sv" src="assets/sacredvisuals.png" width="192" height="192" alt=""></div>
+          <div class="body">
+            <h2 id="projects-title">SacredVisuals</h2>
+            <p class="platform">Minecraft Java 1.21.11 &nbsp; · &nbsp; Fabric</p>
+            <p>Визуальный клиент для анархических и гриферских серверов. Настройки мира, интерфейса и эффектов собраны в одном меню.</p>
+            <p>Таймеры событий FunTime и HolyWorld, конфиги под разные режимы, плащи, крылья и рюкзаки.</p>
+            <p class="idea">Есть идея для клиента? Напиши мне.</p>
+            <div class="links" role="group" aria-label="Ссылки SacredVisuals"><a id="sv-site"><svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q4.5 4.5 0 18M12 3q-4.5 4.5 0 18"/></svg><span>Сайт</span></a><a href="https://t.me/sacredvisuals" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/></svg><span>Telegram</span></a><a href="https://discord.gg/fYEW6whx4d" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/></svg><span>Discord</span></a></div>
+          </div>
+        </article>
+        <article class="next-project">
+          <img class="icon an" src="assets/anarchy.svg" width="56" height="56" alt="">
+          <h3>Следующий проект</h3>
+          <span class="wip">В разработке</span>
+        </article>
+      </div>
+    </section>
   </main>
-    <div class="filigree" aria-hidden="true">✦</div>
-  </div>
-  <section class="projects" id="projects" aria-label="Мои проекты">
-    <div class="divider" aria-hidden="true"><span>✦</span></div>
-    <article class="project">
-      <img class="icon sv" src="assets/sacredvisuals.png" width="192" height="192" alt="">
-      <div class="body">
-        <h3>SacredVisuals</h3>
-        <p class="lead">Визуальный клиент для Minecraft Java 1.21.11 на Fabric. Сделан для анархических и гриферских серверов: настраивает мир, интерфейс и эффекты в одном меню.</p>
-        <p class="meta">Таймеры ивентов FunTime и HolyWorld прямо в меню. Конфиги под разные режимы игры. Косметика: плащи, крылья, рюкзаки.</p>
-        <p class="idea">Есть идея для клиента? Предложи её в Discord или Telegram — каждую прочитаю.</p>
-        <div class="links"><a id="sv-site"><svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q4.5 4.5 0 18M12 3q-4.5 4.5 0 18"/></svg><span>Сайт</span></a><a href="https://t.me/sacredvisuals" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.7 20.4 4q1.5-.6 1.1 1.2L18.7 19q-.3 1.5-1.7.6l-6.2-4.5 6-6.3-8.6 5-5.2-1.7q-1.8-.6 0-1.4Z"/></svg><span>Телеграм</span></a><a href="https://discord.gg/fYEW6whx4d" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 4.5 9.3 6q2.7-.5 5.4 0l.8-1.5q2.5.4 4.5 1.6 3 4.9 2.7 11-2.6 2-5.7 2.6l-1.2-2 1.8-1.2q-5.6 2.4-11.2 0l1.8 1.2-1.2 2q-3.1-.6-5.7-2.6Q1 11 4 6.1q2-1.2 4.5-1.6ZM6.6 12.4a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Zm7 0a1.9 2.2 0 1 0 3.8 0 1.9 2.2 0 1 0-3.8 0Z"/></svg><span>Discord</span></a></div>
-      </div>
-    </article>
-    <article class="project">
-      <img class="icon an" src="assets/anarchy.svg" width="200" height="200" alt="">
-      <div class="body">
-        <h3>...</h3>
-        <p>...</p>
-        <span class="wip">В разработке</span>
-      </div>
-    </article>
-  </section>
-  <div class="end">
-    <button type="button" class="up" data-view="profile" aria-label="Вернуться к профилю">↑</button>
-  </div>
-  <script src="winter.js?v=11"></script>
-  <script src="script.js?v=11"></script>
-  <script src="projects.js"></script>
-  <script src="masks.js?v=11"></script>
-  <script src="scroll.js?v=11"></script>
-  <script src="life.js?v=11"></script>
+  <footer class="end">
+    <a href="#home" class="handle">@proslavl3n</a>
+    <span><span class="bio" aria-hidden="true"></span></span>
+    <a class="up" href="#home" aria-label="Наверх"><svg viewBox="0 0 24 28" class="stroke" aria-hidden="true"><path d="M12 1v25M4 17l8 9 8-9"/></svg></a>
+  </footer>
+  <script src="script.js?v=47"></script>
+  <script src="projects.js?v=46"></script>
+  <script src="life.js?v=46"></script>
 </body>
 </html>
-
-

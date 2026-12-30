@@ -1,94 +1,89 @@
-body:not(.entered) :is(.projects,.end) { display:none }
-.projects { position:relative; padding:0 var(--inset) var(--room); isolation:isolate; overflow:clip }
-.divider { display:flex; gap:24px; align-items:center; font-size:24px }
-.divider::before,.divider::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#ffffff58) }
-.divider::after { rotate:180deg }
-.divider + .project { margin-top:clamp(32px,4vw,64px); border-top:0 }
-.projects :is(.body,.links a,.wip) { text-shadow:0 1px 5px #000,0 2px 18px #000 }
-.project { display:grid; grid-template-columns:clamp(98px,12vw,202px) minmax(0,1fr); max-width:46vw; padding:var(--room) 0; border-top:1px solid var(--line); transition:opacity .65s,transform .8s var(--ease),border-color .35s }
-.project:last-child { border-bottom:1px solid var(--line); transition-delay:.1s }
-.project:hover { border-color:#ffffff80 }
-.project h3 { font:500 clamp(34px,3.5vw,68px)/1.1 var(--display); letter-spacing:-.03em; margin-bottom:var(--gap) }
-.project p { color:var(--silver); font-size:clamp(14px,1.06vw,18px); max-width:43em; line-height:1.7; margin-bottom:12px; text-shadow:0 1px 4px #000 }
-.project .lead { color:var(--white) }
-.links { display:flex; gap:var(--room); flex-wrap:wrap; margin-top:20px; font-size:14px }
-.links svg { width:18px }
-.links a { border-bottom:1px solid var(--line) }
-.links a:hover { border-color:white }
-/* Обычные изображения работают и при открытии index.html с диска. */
-.icon { width:70%; max-width:140px; height:auto; aspect-ratio:1; object-fit:contain; filter:brightness(.8); animation:logo-light 6s ease-in-out infinite; transition:scale .65s var(--ease) }
-.an { animation-delay:.5s }
-@keyframes logo-light {
-  0%,76%,100% { filter:brightness(.8) drop-shadow(0 0 0 transparent) }
-  88% { filter:brightness(1) drop-shadow(0 0 10px #fff5) }
+.chapter {position:relative;isolation:isolate;overflow:clip;background:#000}
+.chapter .wrap {--inset:clamp(46px,7vw,180px);margin:auto}
+.identity,.project {position:relative;display:grid;align-items:center;min-height:clamp(540px,49vw,960px);padding-block:clamp(40px,4vw,94px)}
+.profile-scene,.sigil {
+  z-index:-2;position:absolute;pointer-events:none;
+  width:100%;aspect-ratio:16/9;right:0;top:50%;transform:translateY(-50%);
+  background:center/100% no-repeat;
+  mask-image:linear-gradient(transparent 0%,#000 16%,#000 72%,transparent 100%);
 }
-.project:hover .icon { scale:1.07 }
-.wip { display:inline-flex; gap:10px; align-items:center; font-size:13px; color:var(--silver); letter-spacing:.06em }
-.wip::before { content:""; width:7px; height:7px; border:1px solid; border-radius:var(--round) }
-.divider { transition:opacity .6s, transform .8s var(--ease) }
-.projects:not(.seen) :is(.project,.divider) { opacity:0; transform:translateY(25px) }
-.end { position:relative; display:grid; place-items:center; height:var(--foot); margin-bottom:var(--gap) }
-.up { font-size:22px }
-@media(max-width:1050px) {
-  :root { --inset:9vw }
-  .profile-card { width:min(44vw,470px) }
-  .track-info,.timeline,.volume { gap:10px }
-  .username { font-size:5.2vw }
-  .portrait { height:min(90%,77vw); left:74% }
+.profile-scene {background-image:url('assets/angel-profile.png');width:97%;top:52%}
+.identity {overflow:clip}
+.identity::after {content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(transparent,#000);z-index:-1;pointer-events:none}
+#profile:before {content:"";position:absolute;inset:0 0 auto;height:10%;z-index:-1;background:linear-gradient(black,transparent);pointer-events:none}
+.details {margin-left:var(--inset);width:min(38%,690px)}
+.details h2 {font:600 clamp(72px,7.2vw,150px)/1 var(--display);letter-spacing:-.052em;margin:0 0 1.5vw}
+.author {display:flex;align-items:center;gap:15px;margin:26px 0 16px;font:italic 600 clamp(23px,2vw,42px)/1.2 var(--display)}
+.avatar {display:block;border:1px solid #ffffff75;object-fit:cover;border-radius:50%;filter:grayscale(1)}
+.details p,.project p:not(.platform) {font-size:clamp(16px,1.2vw,22px);color:#d0d0d0;line-height:1.68;text-wrap:pretty}
+.contacts,.links,.links a,.contacts a {display:flex;gap:10px;align-items:center}
+.contacts,.links {gap:clamp(20px,2.3vw,50px);flex-wrap:wrap;margin-top:20px;font-size:clamp(14px,1vw,19px);font-weight:600;letter-spacing:.045em}
+.contacts a,.links a {min-height:44px;border-bottom:1px solid #fff5;transition:border-color .22s}
+.contacts a:hover {border-color:#fff}
+.contacts a {display:grid;grid-template-columns:auto 1fr auto;gap:3px 9px;padding-block:8px}
+.contacts svg:not(.arrow) {width:22px;height:22px}
+#discord {position:relative}
+#discord-status {position:absolute;left:0;top:calc(100% + 4px);width:max-content;color:#c9c9c9;font-size:11px;letter-spacing:.01em;font-weight:500}
+#discord-status::before {content:"";display:inline-block;border-radius:50%;width:6px;height:6px;background:currentColor;vertical-align:2px;margin-right:7px}
+#discord-status[data-status="offline"]::before {background:transparent;outline:1px solid #969696}
+.project {min-height:clamp(580px,49vw,960px)}
+.sigil {
+  left:0;width:86%;background-image:url('assets/angel-wings.png');
+  mask-image:linear-gradient(transparent,#000 10%,#000 76%,transparent),linear-gradient(90deg,#000 51%,transparent 64%);
+  mask-composite:intersect;
 }
-@media(max-width:760px), (max-aspect-ratio: 4/5) {
-  :root { --inset:7vw; --head:80px; --foot:68px }
-  .sound-label { display:none }
-  .sound { justify-content:flex-end; width:38px }
-  .studio::before { background-size:33.333% 100% }
-  .portrait { height:min(63svh,115vw); top:calc(var(--head) - 20px); left:50%; translate:-50% 0; mask-image:radial-gradient(ellipse 36% 60% at 50% 50%,black 50%,transparent 100%),linear-gradient(transparent,#000 13% 60%,transparent 100%) }
-  .welcome { align-items:end; justify-items:center; padding:clamp(270px,46svh,108vw) 0 calc(var(--foot) + 4svh) }
-  .intro-copy { align-items:center; padding:0 }
-  .hello { font-size:min(23vw,14svh); margin:.05em 0 .14em }
-  .handle { font-size:clamp(23px,5vw,34px) }
-  .signature { margin-top:8px; gap:13px }
-  .signature .avatar { width:31px }
-  .ornament { font-size:19px; text-shadow:0 0 12px white }
-  .ornament::before { content:""; height:1px; width:78px; background:linear-gradient(90deg,transparent,#fff8) }
-  .enter { margin-top:4svh; font-size:12px; padding:14px 24px; gap:22px }
-  .entered .portrait { transform:scale(1.12); translate:-50% calc(10svh * var(--turn)); opacity:calc(.4 + .22 * var(--turn)) }
-  .page { padding:calc(var(--head) + 5svh) var(--inset) calc(var(--foot) + 16px) }
-  .profile-card { width:min(100%,480px); margin:auto }
-  .identity { flex-direction:column; gap:18px }
-  .avatar { width:72px }
-  .username { font-size:clamp(36px,11vw,56px); margin:0 }
-  .about { margin:14px auto 6px; text-align:center; text-wrap:balance; color:var(--white) }
-  .bio { justify-content:center }
-  .bio::before { content:""; height:1px; background:linear-gradient(90deg,transparent,#fff6); flex:1 }
-  .socials { justify-content:space-around; gap:6px; margin:4px 0 12px }
-  .more { left:var(--inset); translate:none; font-size:13px }
-  footer { font-size:9px }
-  .scene::after { background:linear-gradient(transparent,#09090990 45%,#09090960) }
-  .project { grid-template-columns:55px minmax(0,1fr); gap:10px; max-width:none }
-  .project h3 { font-size:32px }
-  .icon { width:50px }
-  .links { gap:4px 16px; font-size:13px }
-  .links a { gap:5px }
+.sigil img {position:absolute;left:24.4%;top:43%;width:14%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 16px #fff5)}
+.project .body {margin-left:55%;margin-right:var(--inset)}
+.project h2 {font:600 min(6.3vw,135px)/1.07 var(--display);letter-spacing:-.035em;margin:0 0 20px;color:#fafafa}
+.project .platform {font-size:clamp(10px,.86vw,15px);letter-spacing:.18em;color:#bbb;margin-bottom:26px}
+.project p+p {margin-top:14px}
+.project p.idea {font:italic 600 clamp(21px,1.7vw,35px)/1.24 var(--display);color:#eee;margin-top:22px}
+.links a {color:var(--silver);border-color:#ffffff38;transition:color .22s,border-color .22s}
+.links a:is(:hover,:focus-visible) {color:var(--white);border-color:#ffffff85}
+.links svg {width:18px;height:18px}
+.next-project {margin:0 var(--inset);border-block:1px solid #ffffff30;display:flex;align-items:center;gap:18px;padding-block:22px;color:var(--silver)}
+.next-project img {width:38px;height:auto;opacity:.75}
+.next-project h3 {font:italic 600 clamp(27px,2.4vw,44px)/1.15 var(--display);letter-spacing:-.02em}
+.wip {margin-left:auto;color:var(--silver)}
+.end {min-height:128px;color:var(--muted);padding-inline:7vw}
+.end .bio {font-size:18px;color:var(--silver)}
+.end a:hover {color:white}
+.up {justify-self:end;transform:rotate(180deg)}
+@media(max-width:1100px) {
+  .chapter .wrap {--inset:5vw}
+  .project .body {margin-left:52%}
+  .details {width:42%}
+  .details p,.project p:not(.platform) {font-size:15px}
+  .project p.idea {font-size:21px}
+  .end {padding-inline:5vw}
+  .profile-scene {width:110%;right:-10%}
+  .links {gap:18px}
 }
-@media(max-width:495px) {
-  .track-info { gap:8px }
-  .track-info button { width:40px; height:40px }
-  .transport { font-size:10px; gap:5px }
-  .cover { width:42px; height:42px }
-  .track-info:has(.volume:not([hidden])) .cover { display:none }
-  .volume { gap:5px }
-  .lyric-line { font-size:12px }
-  .project .body { display:contents }
-  .project :is(p,.links,.wip) { grid-column:1/-1; margin:0 }
-  .project h3 { align-self:center; margin:0 }
+@media(max-width:760px),(max-aspect-ratio:1/1) {
+  .chapter .wrap {--inset:7vw}
+  .identity,.project {display:block;min-height:0;padding:0 0 56px}
+  .profile-scene,.sigil {position:relative;top:auto;transform:none}
+  .profile-scene {width:150%;right:0;margin-left:-50%;mask-image:linear-gradient(transparent,#000 12%,#000 56%,transparent 99%)}
+  .sigil {width:148%;margin-left:0;mask-image:linear-gradient(transparent,#000 8%,#000 70%,transparent);mask-composite:add}
+  .sigil img {width:16%}
+  .details,.project .body {width:auto;margin:-12vw var(--inset) 0}
+  .details h2 {font-size:clamp(56px,15vw,96px);margin:20px 0 16px}
+  .identity {padding-bottom:16px}
+  .identity::after {display:none}
+  .author {margin:18px 0}
+  .project {padding-top:28px}
+  .project h2 {font-size:min(15vw,106px);margin:18px 0 14px}
+  .edition {letter-spacing:.2em}
+  .contacts,.links {margin-top:20px;gap:16px;font-size:13px}
+  .contacts a {column-gap:6px}
+  #discord-status {left:auto;right:0}
+  .contacts svg:not(.arrow) {width:19px;height:19px}
+  .links a {gap:6px}
+  .next-project {display:grid;grid-template-columns:auto 1fr;gap:6px 18px;padding-block:26px}
+  .next-project img {grid-row:1/3;width:34px}
+  .wip {margin:0;font-size:10px}
+  .end {font-size:9px;letter-spacing:.12em;min-height:96px;padding-inline:7vw}
 }
-@media(max-width:370px) {
-  .transport .bars { display:none }
-  .socials a { font-size:14px; gap:7px }
-  .links { column-gap:11px }
-}
-@media(prefers-reduced-motion:reduce) {
-  html { scroll-behavior:auto }
-  *,*::before,*::after { animation:none!important; transition:none!important }
-  .lyric-phrase > span::after { display:none }
+@media(max-width:360px) {
+  .links {gap:12px;font-size:12px}
 }

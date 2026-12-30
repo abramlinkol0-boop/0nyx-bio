@@ -16,10 +16,11 @@
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    flakes = Array.from({ length: Math.min(72, Math.max(24, width * height / 15500)) }, (_, i) => ({
+    flakes = Array.from({ length: Math.min(96, Math.max(25, width * height / 10500)) }, (_, i) => ({
       x: Math.random() * width, y: Math.random() * height,
-      r: i % 9 ? 0.65 + Math.random() * 1.3 : 5 + Math.random() * 3,
-      phase: Math.random() * 6.28, speed: 16 + Math.random() * 29
+      // Дальние искры почти неподвижны, ближние снежинки чуть крупнее.
+      r: i % 19 ? .45 + Math.random() * .85 : 3 + Math.random() * 2,
+      phase: Math.random() * 6.28, speed: i % 19 ? 1 + Math.random() * 6 : 12 + Math.random() * 9
     }));
     restart();
   }
@@ -38,15 +39,15 @@
       }
       // Сдвинутые за край снежинки возвращаются с другой стороны.
       flake.x = (flake.x + width) % width;
-      const angle = now / 1700 + flake.phase;
-      const x = flake.x + 18 * Math.sin(angle);
+      const angle = (reduced.matches ? 0 : now / 3800) + flake.phase;
+      const x = flake.x + flake.speed * Math.sin(angle);
       const r = flake.r;
       ctx.save();
       ctx.translate(x, flake.y);
-      ctx.globalAlpha = Math.abs(x - width / 2) < 215 && Math.abs(flake.y - height / 2) < 230 ? .05 : .24;
+      ctx.globalAlpha = r > 2 ? .19 : .16 + .13 * Math.cos(angle);
       ctx.strokeStyle = '#bababa';
       ctx.beginPath();
-      if (r > 4) {
+      if (r > 2) {
         ctx.rotate(angle / 2);
         for (let i = 0; i < 6; i++) {
           ctx.rotate(Math.PI / 3);
@@ -57,9 +58,8 @@
         ctx.arc(0, 0, r, 0, 2 * Math.PI);
         ctx.fillStyle = '#fff';
         ctx.fill();
-        ctx.lineWidth = .65;
       }
-      ctx.stroke();
+      if (r > 2) ctx.stroke();
       ctx.restore();
     }
     if (!reduced.matches && !document.hidden) frame = requestAnimationFrame(draw);
